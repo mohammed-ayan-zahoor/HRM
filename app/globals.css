@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* surfaces */
+    --bg-canvas: #F7F8FB;
+    --bg-surface: #FFFFFF;
+    --bg-panel: #EEF2FC;
+    --bg-panel-active: #E6ECFB;
+    --bg-hover: #F3F4F8;
+
+    /* lines */
+    --border-subtle: #E6E9F0;
+    --border-input: #D5DAE5;
+    --border-panel: #DCE3F4;
+    --border-card-hover: #CBD2E0;
+
+    /* text */
+    --text-primary: #1B2030;
+    --text-nav: #2B3147;
+    --text-secondary: #667085;
+    --text-on-panel: #566077;
+
+    /* hue roles */
+    --purple-50: #EDE3F8;
+    --purple-600: #8E3FC4;
+    --purple-700: #7A2FB0;
+    --violet-play: #6C2BD9;
+
+    --pink-50: #FBE3EB;
+    --pink-500: #EF4D7E;
+    --pink-600: #DB2F68;
+
+    --icon-nav: #4F5B93;
+    --dot-alert: #EF4444;
+
+    /* Part B status vocabulary */
+    --green-600: #5FA02D;
+    --green-700: #3F7D1F;
+    --green-bar: #7DB950;
+    --blue-600: #3452C8;
+    --slate-700: #4B5167;
+    --gray-fill: #E3E5EA;
+    --gray-text: #4F586D;
+    --bar-pending: #9AA1B0;
+
+    /* Part B surfaces */
+    --tint-band: #E8EDFA;
+    --tint-tab-active: #F4CADB;
+    --bg-th: #E8E9ED;
+    --bg-zebra: #F6F7F9;
+    --tint-th-name: #D9D3F1;
+    --tint-col-name: #F3D3E1;
+
+    /* radius ladder */
+    --r-xs: 3px;
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-full: 50%;
+
+    /* elevation */
+    --shadow-tile: 0 2px 8px rgba(27, 32, 48, 0.05);
+    --shadow-overlay: 0 8px 24px rgba(27, 32, 48, 0.10);
+
+    /* type + motion */
+    --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --press: 100ms ease-out;
+    --fade: 120ms ease-out;
+  }
+
+  select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+  }
+  select::-ms-expand {
+    display: none;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom design system utilities */
+.emp-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  padding: 16px;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
+}
+
+.emp-card:hover {
+  border-color: var(--border-card-hover);
+}
+
+.emp-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--r-xs);
+  padding: 12px;
+}
+
+.emp-panel.is-active {
+  background: var(--bg-panel-active);
+}
+
+.stat-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-tile);
+  padding: 20px;
+}
+
+.tab-band {
+  background: var(--tint-band);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  height: 68px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab-pill {
+  height: 37px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: transparent;
+  cursor: pointer;
+  transition: all var(--fade);
+}
+
+.tab-pill.is-active {
+  background: var(--tint-tab-active);
+  font-weight: 600;
+}
+
+.btn-cta {
+  height: 40px;
+  padding: 0 20px;
+  background: var(--pink-600);
+  color: #ffffff;
+  border: 0;
+  border-radius: var(--r-md);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-cta:active {
+  transform: scale(0.98);
+  transition: transform var(--press);
+}
+
+.btn-trash {
+  width: 40px;
+  height: 40px;
+  background: var(--purple-50);
+  color: var(--purple-600);
+  border: 0;
+  border-radius: var(--r-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity var(--fade), transform var(--press);
+}
+
+.btn-trash:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--purple-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu, .accordion, .toast-anim {
+    transform: none !important;
+    transition: opacity var(--fade) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .overlay {
+    backdrop-filter: none !important;
+    background: var(--bg-surface) !important;
+  }
+}

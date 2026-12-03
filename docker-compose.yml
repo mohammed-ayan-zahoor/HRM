@@ -1,0 +1,53 @@
+# Docker Compose for Self-Hosted VPS Deployment
+# Usage: docker compose up -d
+
+services:
+  mongodb:
+    image: mongo:7-jammy
+    container_name: hrm-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hrm_admin
+      MONGO_INITDB_ROOT_PASSWORD: change_this_db_password_123
+      MONGO_INITDB_DATABASE: hrm
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "127.0.0.1:27017:27017"
+    networks:
+      - hrm-network
+
+  hrm-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hrm-web
+    restart: always
+    depends_on:
+      - mongodb
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://hrm_admin:${MONGO_PASSWORD:-change_this_db_password_123}@mongodb:27017/hrm?authSource=admin
+      NEXTAUTH_URL: https://hrm.quantechinfosystem.com
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?NEXTAUTH_SECRET must be set in .env}
+      STORAGE_ENCRYPTION_KEY: ${STORAGE_ENCRYPTION_KEY:?STORAGE_ENCRYPTION_KEY must be set in .env}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - hrm_backups:/app/backups
+      - hrm_uploads:/app/uploads
+    networks:
+      - hrm-network
+
+networks:
+  hrm-network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    driver: local
+  hrm_backups:
+    driver: local
+  hrm_uploads:
+    driver: local
