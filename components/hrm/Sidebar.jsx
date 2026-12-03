@@ -9,6 +9,7 @@ import {
   Plane,
   Clock,
   CalendarCheck,
+  FileBarChart2,
   CircleDollarSign,
   Building2,
   ChevronDown,
@@ -22,6 +23,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
   const isLeaves = pathname.startsWith("/admin/hr/leave-requests");
   const isTimeTracking = pathname.startsWith("/admin/hr/time-tracking");
   const isAttendance = pathname.startsWith("/admin/hr/attendance");
+  const isReports = pathname.startsWith("/admin/hr/reports");
   const isPayroll =
     pathname.startsWith("/admin/hr/payslips") ||
     pathname.startsWith("/admin/hr/salary-components") ||
@@ -188,6 +190,26 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
             />
             <span className={`text-[15px] leading-[1.3] ${isAttendance ? "font-semibold" : "font-medium"}`}>
               Attendance
+            </span>
+          </Link>
+
+          {/* Reports */}
+          <Link
+            href="/admin/hr/reports"
+            aria-current={isReports ? "page" : undefined}
+            className={`h-[44px] px-[14px] flex items-center gap-3 rounded-[4px] transition-colors ${
+              isReports
+                ? "bg-[#EDE3F8] text-[#7A2FB0]"
+                : "text-[#2B3147] hover:bg-[#F3F4F8]"
+            }`}
+          >
+            <FileBarChart2
+              size={20}
+              className={`shrink-0 ${isReports ? "text-[#8E3FC4]" : "text-[#4F5B93]"}`}
+              strokeWidth={isReports ? 2.2 : 2}
+            />
+            <span className={`text-[15px] leading-[1.3] ${isReports ? "font-semibold" : "font-medium"}`}>
+              Reports
             </span>
           </Link>
 
