@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Sidebar from "@/components/hrm/Sidebar";
 import Header from "@/components/hrm/Header";
-import { Camera, Save, Lock, User as UserIcon, CheckCircle2, AlertCircle } from "lucide-react";
+import { Camera, Save, Lock, User as UserIcon, CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 export default function ProfilePage() {
   const { update: updateSession } = useSession();
@@ -26,6 +26,9 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -294,39 +297,69 @@ export default function ProfilePage() {
                     <label className="block text-[12px] font-medium text-[#566077] mb-1">
                       Current Password
                     </label>
-                    <input
-                      type="password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showCurrentPwd ? "text" : "password"}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full h-[40px] pl-3 pr-10 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPwd((v) => !v)}
+                        aria-label={showCurrentPwd ? "Hide current password" : "Show current password"}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#1B2030] cursor-pointer"
+                      >
+                        {showCurrentPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-[12px] font-medium text-[#566077] mb-1">
                       New Password (min 8 chars)
                     </label>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showNewPwd ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full h-[40px] pl-3 pr-10 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPwd((v) => !v)}
+                        aria-label={showNewPwd ? "Hide new password" : "Show new password"}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#1B2030] cursor-pointer"
+                      >
+                        {showNewPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-[12px] font-medium text-[#566077] mb-1">
                       Confirm New Password
                     </label>
-                    <input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showConfirmPwd ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full h-[40px] pl-3 pr-10 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPwd((v) => !v)}
+                        aria-label={showConfirmPwd ? "Hide confirm password" : "Show confirm password"}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#1B2030] cursor-pointer"
+                      >
+                        {showConfirmPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
