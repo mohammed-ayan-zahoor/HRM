@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Search, Bell, ChevronDown, Play, Pause, Menu, LogOut, RotateCcw } from "lucide-react";
+import { Search, Bell, ChevronDown, Play, Pause, Menu, LogOut, RotateCcw, User as UserIcon } from "lucide-react";
 
 export default function Header({ onMenuClick, globalSearch, setGlobalSearch }) {
   const { data: session } = useSession();
@@ -27,11 +28,19 @@ export default function Header({ onMenuClick, globalSearch, setGlobalSearch }) {
     };
   }, [menuOpen]);
 
-  const userName = session?.user?.name || "Angela L.";
+  const userName = session?.user?.name || "Admin";
   const userRole = session?.user?.role
     ? String(session.user.role).replace(/_/g, " ").toUpperCase()
     : "HR";
-  const userEmail = session?.user?.email || "admin@hrm.local";
+  const userEmail = session?.user?.email || "";
+  const userAvatar = session?.user?.profile?.avatar || null;
+  const userInitials = userName
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "A";
   // Live Timer State persisted in localStorage across route changes
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
@@ -169,11 +178,17 @@ export default function Header({ onMenuClick, globalSearch, setGlobalSearch }) {
             aria-haspopup="menu"
             className="flex items-center gap-3 cursor-pointer p-1.5 rounded-[4px] hover:bg-[#F3F4F8] transition-colors"
           >
-            <img
-              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=128&h=128"
-              alt={userName}
-              className="w-[36px] h-[36px] rounded-full object-cover shrink-0"
-            />
+            {userAvatar ? (
+              <img
+                src={userAvatar}
+                alt={userName}
+                className="w-[36px] h-[36px] rounded-full object-cover shrink-0 border border-[#E6E9F0]"
+              />
+            ) : (
+              <div className="w-[36px] h-[36px] rounded-full bg-gradient-to-tr from-[#7A2FB0] to-[#9B51E0] text-white text-[13px] font-semibold flex items-center justify-center shrink-0">
+                {userInitials}
+              </div>
+            )}
             <div className="hidden sm:block text-left leading-tight">
               <div className="text-[14px] font-semibold text-[#1B2030]">
                 {userName}
@@ -199,6 +214,15 @@ export default function Header({ onMenuClick, globalSearch, setGlobalSearch }) {
                 </div>
                 <div className="text-[11px] text-[#667085] truncate">{userEmail}</div>
               </div>
+              <Link
+                href="/profile"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#1B2030] hover:bg-[#F7F8FB] flex items-center gap-2 transition-colors"
+              >
+                <UserIcon size={14} className="text-[#667085]" />
+                <span>My Profile & Password</span>
+              </Link>
               <button
                 type="button"
                 role="menuitem"
