@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { PlusCircle, X, Trash2, RefreshCw } from "lucide-react";
+import { PlusCircle, X, Trash2, RefreshCw, Pencil } from "lucide-react";
 import EmptyState from "@/components/shared/EmptyState";
 import Select from "@/components/ui/Select";
 import Spinner from "@/components/shared/Spinner";
@@ -17,6 +17,7 @@ export default function DesignationsView() {
   const [designations, setDesignations] = useState([]);
   const [isSaving, runSaveLocked] = useSubmitLock();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({ title: "", department: "", level: "Mid" });
 
   const {
@@ -52,14 +53,29 @@ export default function DesignationsView() {
     return list;
   }, []);
 
-  const handleAdd = async (e) => {
+  const openCreateModal = () => {
+    setEditingId(null);
+    setFormData({ title: "", department: "", level: "Mid" });
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (d) => {
+    setEditingId(d.id);
+    const deptName = d.department && d.department !== "General" ? d.department.split(" • ")[0] : "";
+    setFormData({ title: d.title, department: deptName, level: "Mid" });
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.title.trim()) return;
 
     await runSaveLocked(async () => {
       try {
-        const res = await fetch("/api/v1/hr/designations", {
-          method: "POST",
+        const url = editingId ? `/api/v1/hr/designations/${editingId}` : "/api/v1/hr/designations";
+        const method = editingId ? "PATCH" : "POST";
+        const res = await fetch(url, {
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: formData.title.trim(),
@@ -70,16 +86,17 @@ export default function DesignationsView() {
 
         if (res.ok) {
           setIsModalOpen(false);
+          setEditingId(null);
           setFormData({ title: "", department: "", level: "Mid" });
-          toast.success("Designation created");
+          toast.success(editingId ? "Designation updated" : "Designation created");
           await fetchDesignations();
         } else {
           const data = await res.json();
-          toast.error(data.error || "Failed to create designation");
+          toast.error(data.error || "Failed to save designation");
         }
       } catch (err) {
-        console.error("Create designation error:", err);
-        toast.error("Failed to create designation");
+        console.error("Save designation error:", err);
+        toast.error("Failed to save designation");
       }
     });
   };
@@ -132,7 +149,7 @@ export default function DesignationsView() {
           </button>
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={openCreateModal}
             className="btn-cta h-[40px] px-5 gap-2"
           >
             <PlusCircle size={16} />
@@ -208,7 +225,14 @@ export default function DesignationsView() {
                       {d.status}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3 px-4 text-right space-x-1">
+                    <button
+                      onClick={() => openEditModal(d)}
+                      className="text-[#667085] hover:text-[#7A2FB0] p-1 transition-colors"
+                      title="Edit Designation"
+                    >
+                      <Pencil size={15} />
+                    </button>
                     <button
                       onClick={() => handleDelete(d.id)}
                       className="text-[#667085] hover:text-[#EF4444] p-1 transition-colors"
@@ -228,12 +252,14 @@ export default function DesignationsView() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
           <div className="w-full max-w-[420px] bg-white border border-[#E6E9F0] rounded-[6px] shadow-[0_8px_24px] overflow-hidden">
             <div className="h-[52px] px-6 border-b border-[#E6E9F0] flex items-center justify-between">
-              <h3 className="text-[16px] font-semibold text-[#1B2030]">Add Designation</h3>
+              <h3 className="text-[16px] font-semibold text-[#1B2030]">
+                {editingId ? "Edit Designation" : "Add Designation"}
+              </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-[#667085] hover:text-[#1B2030]">
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleAdd} className="p-6 space-y-4">
+            <form onSubmit={handleSave} className="p-6 space-y-4">
               <div>
                 <label className="block text-[12px] font-medium text-[#566077] mb-1">Title *</label>
                 <input
