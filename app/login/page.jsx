@@ -107,7 +107,13 @@ export default function LoginPage() {
                 htmlFor="login-email"
                 className={`login-label pointer-events-none absolute left-0 origin-left transition-all duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
                   emailActive
-                    ? "top-0 text-[12px] leading-[1.25] tracking-[0.01em] text-[#6E6E6E]"
+                    ? `top-0 text-[12px] leading-[1.25] tracking-[0.01em] ${
+                        emailError
+                          ? "text-[#B3382F] font-semibold"
+                          : emailFocused
+                          ? "text-[#9359D5] font-semibold"
+                          : "text-[#6E6E6E]"
+                      }`
                     : "top-[18px] text-[16px] leading-[1.25] text-[#6E6E6E]"
                 }`}
               >
@@ -131,7 +137,9 @@ export default function LoginPage() {
                   setEmailFocused(false);
                   setEmailError(validateEmail(email));
                 }}
-                className="w-full bg-transparent text-[16px] font-normal leading-[1.25] text-[#6B6B6B] focus:outline-none"
+                className={`login-input w-full bg-transparent text-[16px] font-normal leading-[1.25] transition-colors duration-200 ${
+                  emailFocused ? "text-[#2B3147]" : "text-[#6B6B6B]"
+                }`}
               />
             </div>
             {/* 1px rest underline + 2px animated accent/error line */}
@@ -143,7 +151,7 @@ export default function LoginPage() {
               />
               {!emailError && (
                 <div
-                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
                     emailFocused ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -165,7 +173,13 @@ export default function LoginPage() {
                 htmlFor="login-password"
                 className={`login-label pointer-events-none absolute left-0 origin-left transition-all duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
                   passwordActive
-                    ? "top-0 text-[12px] leading-[1.25] tracking-[0.01em] text-[#6E6E6E]"
+                    ? `top-0 text-[12px] leading-[1.25] tracking-[0.01em] ${
+                        passwordError
+                          ? "text-[#B3382F] font-semibold"
+                          : passwordFocused
+                          ? "text-[#9359D5] font-semibold"
+                          : "text-[#6E6E6E]"
+                      }`
                     : "top-[18px] text-[16px] leading-[1.25] text-[#6E6E6E]"
                 }`}
               >
@@ -191,7 +205,9 @@ export default function LoginPage() {
                   setCapsLockOn(false);
                   setPasswordError(validatePassword(password));
                 }}
-                className="w-full pr-11 bg-transparent text-[16px] font-normal leading-[1.25] text-[#6B6B6B] focus:outline-none"
+                className={`login-input w-full pr-11 bg-transparent text-[16px] font-normal leading-[1.25] transition-colors duration-200 ${
+                  passwordFocused ? "text-[#2B3147]" : "text-[#6B6B6B]"
+                }`}
               />
               <button
                 type="button"
@@ -212,7 +228,7 @@ export default function LoginPage() {
               />
               {!passwordError && (
                 <div
-                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
                     passwordFocused ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -278,6 +294,12 @@ export default function LoginPage() {
       </div>
 
       <style jsx>{`
+        .login-input:focus,
+        .login-input:focus-visible {
+          outline: none !important;
+          box-shadow: none !important;
+          caret-color: #9359d5;
+        }
         @media (prefers-reduced-motion: reduce) {
           .login-label,
           .login-focus-line,
