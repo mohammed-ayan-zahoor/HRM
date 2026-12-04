@@ -134,7 +134,7 @@ export default function ManagePayrollView() {
               month: Number(selectedMonth),
               year: Number(selectedYear),
               paymentMode: "Bank Transfer",
-              paymentStatus: "paid",
+              paymentStatus: "unpaid",
               includeAttendanceDeduction: true,
             }),
           });
