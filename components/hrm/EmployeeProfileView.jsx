@@ -50,6 +50,37 @@ export default function EmployeeProfileView({ employeeId }) {
   const [docCategory, setDocCategory] = useState("ID Proof");
   const [docFile, setDocFile] = useState(null);
   const [docUploading, setDocUploading] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Please choose a JPG, PNG, or WEBP photo");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Photo must be under 2 MB");
+      return;
+    }
+    setUploadingPhoto(true);
+    try {
+      const fd = new FormData();
+      fd.append("avatar", file);
+      const res = await fetch(`/api/v1/hr/staff/${employeeId}/avatar`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to upload photo");
+      setEmployee((prev) => (prev ? { ...prev, avatar: data.avatar } : prev));
+      toast.success("Employee photo updated");
+    } catch (err) {
+      toast.error(err.message || "Failed to upload photo");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
   const [editForm, setEditForm] = useState({
     name: "",
     email: "",
@@ -435,11 +466,28 @@ export default function EmployeeProfileView({ employeeId }) {
       {/* 2. Profile Header Panel */}
       <div className="bg-white border border-[#E6E9F0] rounded-[4px] p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-          <div className="w-[120px] h-[120px] rounded-full overflow-hidden bg-[#EDE3F8] shrink-0 border border-[#E6E9F0]">
-            <img
-              src={employee.avatar}
-              alt={employee.name}
-              className="w-full h-full object-cover"
+          <div className="relative w-[120px] h-[120px] shrink-0">
+            <div className="w-[120px] h-[120px] rounded-full overflow-hidden bg-[#EDE3F8] border border-[#E6E9F0]">
+              <img
+                src={employee.avatar}
+                alt={employee.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <label
+              htmlFor="employee-avatar-upload"
+              className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-white border border-[#D5DAE5] shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#F7F8FB] transition-colors"
+              title="Upload employee photo"
+            >
+              {uploadingPhoto ? <Spinner size="xs" /> : <Camera size={15} className="text-[#4F586D]" />}
+            </label>
+            <input
+              id="employee-avatar-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleAvatarUpload}
+              disabled={uploadingPhoto}
+              className="hidden"
             />
           </div>
           <div>

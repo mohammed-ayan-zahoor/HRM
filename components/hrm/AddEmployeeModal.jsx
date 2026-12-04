@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Plus } from "lucide-react";
+import { X, Plus, Camera } from "lucide-react";
 import Select from "@/components/ui/Select";
 import DatePicker from "@/components/ui/DatePicker";
 import Spinner from "@/components/shared/Spinner";
@@ -33,6 +33,8 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
   };
 
   const [formData, setFormData] = useState(initialForm);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [designations, setDesignations] = useState([]);
   const [isSubmitting, runLockedSubmit] = useSubmitLock();
 
@@ -84,8 +86,11 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
         biometricId: formData.biometricId ? formData.biometricId.trim() : undefined,
         basicSalary:
           formData.basicSalary !== "" ? Number(formData.basicSalary) : undefined,
+        avatarFile,
       });
       setFormData(initialForm);
+      setAvatarFile(null);
+      setAvatarPreview("");
       onClose();
     });
   };
@@ -112,6 +117,50 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
 
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+          {/* Optional Photo Upload (illustration used as fallback) */}
+          <div className="flex items-center gap-4 pb-2 border-b border-[#F0F2F6]">
+            <div className="relative w-14 h-14 shrink-0">
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Preview"
+                  className="w-14 h-14 rounded-full object-cover border border-[#E6E9F0]"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-full bg-[#EDE3F8] text-[#7A2FB0] flex items-center justify-center border border-[#E6E9F0]">
+                  <Camera size={20} />
+                </div>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <label
+                htmlFor="add-emp-avatar"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#D5DAE5] text-[12px] font-medium text-[#1B2030] hover:bg-[#F7F8FB] cursor-pointer"
+              >
+                <Camera size={13} />
+                <span>{avatarFile ? "Change Photo" : "Upload Photo (Optional)"}</span>
+              </label>
+              <input
+                id="add-emp-avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                    return;
+                  }
+                  setAvatarFile(file);
+                  setAvatarPreview(URL.createObjectURL(file));
+                }}
+                className="hidden"
+              />
+              <p className="text-[11px] text-[#667085] mt-1">
+                JPG, PNG, or WEBP up to 2 MB. Illustration used if skipped.
+              </p>
+            </div>
+          </div>
+
           <div>
             <label className="block text-[12px] font-medium text-[#566077] mb-1">
               Full Name *

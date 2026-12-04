@@ -237,12 +237,23 @@ export default function EmployeesDirectory({ globalSearch = "" }) {
   // Add new employee via POST
   const handleAddEmployee = async (newEmpData) => {
     try {
+      const { avatarFile, ...payload } = newEmpData;
       const res = await fetch("/api/v1/hr/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newEmpData),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
+        const created = await res.json();
+        const staffId = created?.staff?._id || created?.staff?.id;
+        if (avatarFile && staffId) {
+          const fd = new FormData();
+          fd.append("avatar", avatarFile);
+          await fetch(`/api/v1/hr/staff/${staffId}/avatar`, {
+            method: "POST",
+            body: fd,
+          }).catch(() => {});
+        }
         toast.success("Employee added");
         await fetchStaff();
       } else {
