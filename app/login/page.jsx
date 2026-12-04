@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import PixelBlast from "@/components/ui/PixelBlast";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -78,8 +79,29 @@ export default function LoginPage() {
   const passwordActive = passwordFocused || password.length > 0;
 
   return (
-    <main className="login-page min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center px-6 py-12">
-      <div className="w-full max-w-[320px]">
+    <main className="login-page relative min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center px-6 py-12 overflow-hidden">
+      {/* Interactive PixelBlast Background in Valueans Brand Violet */}
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-45" aria-hidden="true">
+        <PixelBlast
+          variant="square"
+          pixelSize={3}
+          color="#D4B8F0"
+          accentColor="#9359D5"
+          patternScale={2}
+          patternDensity={0.65}
+          softness={0.6}
+          glow={0.35}
+          twinkle={0.25}
+          drift={0.2}
+          hoverEffect="reveal"
+          enableRipples
+          edgeFade={0.35}
+          lightMode={true}
+          transparent={true}
+        />
+      </div>
+
+      <div className="relative z-10 w-full max-w-[320px]">
         {/* 1. Centered unboxed logo lockup */}
         <div className="flex items-center justify-center gap-3">
           <svg
