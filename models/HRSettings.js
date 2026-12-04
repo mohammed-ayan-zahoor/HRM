@@ -63,6 +63,16 @@ const HRSettingsSchema = new Schema({
         default: 150,
         min: 0
     },
+    overtimeRateMode: {
+        type: String,
+        enum: ['flat', 'double_hourly'],
+        default: 'flat'
+    },
+    maxOvertimeHoursPerDay: {
+        type: Number,
+        default: 2,
+        min: 0
+    },
     // Biometric Hardware Integration
     biometricApiKey: {
         type: String,

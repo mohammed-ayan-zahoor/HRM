@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Select from "@/components/ui/Select";
 import {
   Copy,
   Check,
@@ -46,6 +47,8 @@ export default function HRSettingsView() {
     overtimeEnabled: true,
     overtimeBufferMins: 30,
     overtimeRatePerHour: 150,
+    overtimeRateMode: "flat",
+    maxOvertimeHoursPerDay: 2,
     biometricSecretKey: "bio_loading...",
   });
 
@@ -93,6 +96,8 @@ export default function HRSettingsView() {
       overtimeEnabled: s.overtimeEnabled !== false,
       overtimeBufferMins: s.overtimeBufferMins ?? 30,
       overtimeRatePerHour: s.overtimeRatePerHour ?? 150,
+      overtimeRateMode: s.overtimeRateMode || "flat",
+      maxOvertimeHoursPerDay: s.maxOvertimeHoursPerDay ?? 2,
       biometricSecretKey: s.biometricApiKey || s.biometricSecretKey || "qis_biometric_key_2026",
     });
 
@@ -422,13 +427,44 @@ export default function HRSettingsView() {
 
           <div>
             <label className="block text-[12px] font-medium text-[#566077] mb-1">
-              Overtime Rate (₹ / Hour)
+              Overtime Rate Mode
+            </label>
+            <Select
+              value={settings.overtimeRateMode}
+              onChange={(val) => setSettings({ ...settings, overtimeRateMode: val })}
+              options={[
+                { value: "flat", label: "Flat Rate (₹ / Hour)" },
+                { value: "double_hourly", label: "2× Hourly Rate (Daily ÷ 8 × 2)" },
+              ]}
+            />
+          </div>
+
+          {settings.overtimeRateMode === "flat" && (
+            <div>
+              <label className="block text-[12px] font-medium text-[#566077] mb-1">
+                Overtime Rate (₹ / Hour)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={settings.overtimeRatePerHour}
+                onChange={(e) => setSettings({ ...settings, overtimeRatePerHour: Number(e.target.value) })}
+                className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[12px] font-medium text-[#566077] mb-1">
+              Max Official OT / Day (Hours — extra goes to Other Expenses)
             </label>
             <input
               type="number"
               min="0"
-              value={settings.overtimeRatePerHour}
-              onChange={(e) => setSettings({ ...settings, overtimeRatePerHour: Number(e.target.value) })}
+              max="24"
+              step="0.5"
+              value={settings.maxOvertimeHoursPerDay}
+              onChange={(e) => setSettings({ ...settings, maxOvertimeHoursPerDay: Number(e.target.value) })}
               className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
             />
           </div>

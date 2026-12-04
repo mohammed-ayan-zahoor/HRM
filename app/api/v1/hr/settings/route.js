@@ -21,6 +21,8 @@ export async function GET(req) {
                 overtimeEnabled: true,
                 overtimeBufferMins: 30,
                 overtimeRatePerHour: 150,
+                overtimeRateMode: 'flat',
+                maxOvertimeHoursPerDay: 2,
                 biometricApiKey: `bio_${crypto.randomBytes(16).toString('hex')}`
             });
         }
@@ -52,6 +54,12 @@ export async function PATCH(req) {
         if (body.overtimeEnabled !== undefined) updateData.overtimeEnabled = Boolean(body.overtimeEnabled);
         if (body.overtimeBufferMins !== undefined) updateData.overtimeBufferMins = Math.max(0, Number(body.overtimeBufferMins) || 0);
         if (body.overtimeRatePerHour !== undefined) updateData.overtimeRatePerHour = Math.max(0, Number(body.overtimeRatePerHour) || 0);
+        if (body.overtimeRateMode !== undefined) {
+            updateData.overtimeRateMode = body.overtimeRateMode === "double_hourly" ? "double_hourly" : "flat";
+        }
+        if (body.maxOvertimeHoursPerDay !== undefined) {
+            updateData.maxOvertimeHoursPerDay = Math.max(0, Number(body.maxOvertimeHoursPerDay) || 0);
+        }
         if (body.deductionRatePerHour !== undefined) updateData.deductionRatePerHour = Math.max(0, Number(body.deductionRatePerHour) || 0);
         if (body.attendanceDeductionEnabled !== undefined) updateData.attendanceDeductionEnabled = Boolean(body.attendanceDeductionEnabled);
         if (body.midDayOutEnabled !== undefined) updateData.midDayOutEnabled = Boolean(body.midDayOutEnabled);
