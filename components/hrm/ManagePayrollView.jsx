@@ -491,7 +491,7 @@ export default function ManagePayrollView() {
               </p>
               <div className="bg-[#F7F8FB] p-3 rounded border border-[#E3E5EA] space-y-1 text-[12px] text-[#667085]">
                 <div>• Formula: Basic + Allowances - Statutory Deductions - Unpaid Leave</div>
-                <div>• Status will be marked as: <strong className="text-[#3F7D1F]">Paid</strong></div>
+                <div>• Status will be marked as: <strong className="text-[#D97706]">Unpaid</strong></div>
                 <div>• Printable payslips will be generated immediately</div>
               </div>
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E6E9F0]">

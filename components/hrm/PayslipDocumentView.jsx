@@ -184,7 +184,13 @@ export default function PayslipDocumentView({ slipId }) {
           </div>
           <div>
             <span className="text-[#667085] block">Payment Status</span>
-            <strong className="text-[#3F7D1F] text-[13px] uppercase font-bold">{payslip.paymentStatus || "Paid"}</strong>
+            <strong className={`text-[13px] uppercase font-bold ${
+              payslip.paymentStatus === "paid"
+                ? "text-[#3F7D1F]"
+                : payslip.paymentStatus === "partial"
+                ? "text-[#D97706]"
+                : "text-[#DC2626]"
+            }`}>{payslip.paymentStatus || "Unpaid"}</strong>
           </div>
         </div>
 
