@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import Sidebar from "@/components/hrm/Sidebar";
 import Header from "@/components/hrm/Header";
 import { Download, ArrowLeftRight, DoorOpen, ClockAlert, Search, FileSpreadsheet } from "lucide-react";
-import * as XLSX from "xlsx";
 
 function getTodayIST() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
@@ -109,62 +108,30 @@ export default function HRReportsPage() {
     URL.revokeObjectURL(url);
   };
 
-  const exportExcel = () => {
+  const exportExcel = async () => {
     if (!rows.length) return;
-    const deptLabel = departments.find((d) => d._id === department)?.name || "All";
-    const generatedAt = new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date());
+    const params = new URLSearchParams({
+      type: activeTab,
+      startDate,
+      endDate,
+    });
+    if (department) params.set("department", department);
+    const q = (search || globalSearch).trim();
+    if (q) params.set("search", q);
 
-    let sheetName, title, subtitle, kpiHeaders, kpiValues, headers, bodyRows, colWidths;
-
-    if (activeTab === "in_out") {
-      sheetName = "In & Out";
-      title = "IN & OUT ATTENDANCE REPORT";
-      subtitle = "Daily Shift Attendance Register — Warehouse Floor & Office Staff";
-      kpiHeaders = ["TOTAL RECORDS", "PRESENT COUNT", "HALF DAY + ABSENT", "TOTAL OVERTIME"];
-      kpiValues = [summary.totalLogs ?? 0, summary.present ?? 0, (summary.halfDay ?? 0) + (summary.absent ?? 0), `${summary.totalOvertimeMinutes ?? 0} mins (${formatMins(summary.totalOvertimeMinutes)})`];
-      headers = ["Date", "Employee Name", "Employee Code", "Biometric PIN", "Department", "Shift", "Check In", "Check Out", "Work Hours", "Overtime (mins)", "Early Departure (mins)", "Status", "Source"];
-      bodyRows = rows.map((r) => [r.date, r.employeeName, r.employeeCode, r.biometricId, r.department, r.shift, r.checkInTime, r.checkOutTime, formatMins(r.workMinutes), r.overtimeMinutes, r.earlyDepartureMinutes, r.status, r.source]);
-      colWidths = [12, 22, 14, 14, 18, 16, 12, 12, 12, 16, 20, 12, 12];
-    } else if (activeTab === "movement") {
-      sheetName = "Movement";
-      title = "MOVEMENT REPORT (GATE PASS / MID-DAY EXIT LOG)";
-      subtitle = "Mid-Shift Exit & Return Tracking — Warehouse & Office Gate Passes";
-      kpiHeaders = ["TOTAL GATE PASSES", "CURRENTLY OUT (DEPARTED)", "RETURNED (COMPLETED)", "PENDING APPROVAL"];
-      kpiValues = [summary.total ?? 0, summary.departed ?? 0, summary.completed ?? 0, summary.pending ?? 0];
-      headers = ["Date", "Pass #", "Employee Name", "Employee Code", "Department", "Category", "Reason", "Departure Time", "Expected Return Time", "Actual Duration (mins)", "Status"];
-      bodyRows = rows.map((r) => [r.date, r.passNumber, r.employeeName, r.employeeCode, r.department, r.category, r.reason, r.departureTime, r.expectedReturnTime, r.actualDurationMinutes ?? "", r.status]);
-      colWidths = [12, 16, 22, 14, 18, 16, 30, 16, 20, 20, 14];
-    } else {
-      sheetName = "Late";
-      title = "LATE ARRIVAL EXCEPTION REPORT";
-      subtitle = "Punctuality & Late-Hour Payroll Deduction Review (lateMinutes > 0)";
-      kpiHeaders = ["TOTAL LATE ARRIVALS", "UNIQUE LATE EMPLOYEES", "TOTAL LATE DURATION"];
-      kpiValues = [summary.totalLateLogs ?? 0, summary.uniqueEmployees ?? 0, `${summary.totalLateMinutes ?? 0} mins (${formatMins(summary.totalLateMinutes)})`];
-      headers = ["Date", "Employee Name", "Employee Code", "Department", "Shift", "Check In Time", "Late By (mins)", "Status", "Remarks"];
-      bodyRows = rows.map((r) => [r.date, r.employeeName, r.employeeCode, r.department, r.shift, r.checkInTime, r.lateMinutes, r.status, r.remarks]);
-      colWidths = [12, 22, 14, 18, 16, 14, 15, 12, 32];
+    const res = await fetch(`/api/v1/hr/reports/export?${params.toString()}`);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "Failed to export Excel report");
+      return;
     }
-
-    const aoa = [
-      [title],
-      [subtitle],
-      ["Date From:", startDate, "Date To:", endDate, "Department:", deptLabel, "Generated At (IST):", generatedAt],
-      [],
-      kpiHeaders,
-      kpiValues,
-      [],
-      headers,
-      ...bodyRows,
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!cols"] = colWidths.map((wch) => ({ wch }));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
-    XLSX.writeFile(wb, `hrm-${activeTab}-report-${startDate}-to-${endDate}.xlsx`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hrm-${activeTab}-report-${startDate}-to-${endDate}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const tabs = [
