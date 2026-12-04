@@ -81,16 +81,17 @@ export default function LoginPage() {
   return (
     <main className="login-page relative min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center px-6 py-12 overflow-hidden">
       {/* Interactive PixelBlast Background in Valueans Brand Violet */}
-      <div className="fixed inset-0 z-0 pointer-events-none opacity-45" aria-hidden="true">
+      <div className="login-dots fixed inset-0 z-0 pointer-events-none opacity-40" aria-hidden="true">
         <PixelBlast
           variant="square"
           pixelSize={3}
-          color="#D4B8F0"
-          accentColor="#9359D5"
+          pixelSizeJitter={0.35}
+          color="#E4D9F4"
+          accentColor="#B99CE4"
           patternScale={2}
           patternDensity={0.65}
           softness={0.6}
-          glow={0.35}
+          glow={0.25}
           twinkle={0.25}
           drift={0.2}
           hoverEffect="reveal"
@@ -133,10 +134,10 @@ export default function LoginPage() {
                         emailError
                           ? "text-[#B3382F] font-semibold"
                           : emailFocused
-                          ? "text-[#9359D5] font-semibold"
-                          : "text-[#6E6E6E]"
+                          ? "text-[#6B3FB5] font-semibold"
+                          : "text-[#52525B] font-medium"
                       }`
-                    : "top-[18px] text-[16px] leading-[1.25] text-[#6E6E6E]"
+                    : "top-[18px] text-[16px] leading-[1.25] tracking-[0.01em] text-[#52525B] font-medium"
                 }`}
               >
                 Work email
@@ -159,9 +160,7 @@ export default function LoginPage() {
                   setEmailFocused(false);
                   setEmailError(validateEmail(email));
                 }}
-                className={`login-input w-full bg-transparent text-[16px] font-normal leading-[1.25] transition-colors duration-200 ${
-                  emailFocused ? "text-[#2B3147]" : "text-[#6B6B6B]"
-                }`}
+                className="login-input w-full bg-transparent text-[16px] font-normal leading-[1.25] text-[#3D3D46] transition-colors duration-200"
               />
             </div>
             {/* 1px rest underline + 2px animated accent/error line */}
@@ -173,7 +172,7 @@ export default function LoginPage() {
               />
               {!emailError && (
                 <div
-                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#8A5DCD] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
                     emailFocused ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -199,10 +198,10 @@ export default function LoginPage() {
                         passwordError
                           ? "text-[#B3382F] font-semibold"
                           : passwordFocused
-                          ? "text-[#9359D5] font-semibold"
-                          : "text-[#6E6E6E]"
+                          ? "text-[#6B3FB5] font-semibold"
+                          : "text-[#52525B] font-medium"
                       }`
-                    : "top-[18px] text-[16px] leading-[1.25] text-[#6E6E6E]"
+                    : "top-[18px] text-[16px] leading-[1.25] tracking-[0.01em] text-[#52525B] font-medium"
                 }`}
               >
                 Password
@@ -227,16 +226,14 @@ export default function LoginPage() {
                   setCapsLockOn(false);
                   setPasswordError(validatePassword(password));
                 }}
-                className={`login-input w-full pr-11 bg-transparent text-[16px] font-normal leading-[1.25] transition-colors duration-200 ${
-                  passwordFocused ? "text-[#2B3147]" : "text-[#6B6B6B]"
-                }`}
+                className="login-input w-full pr-11 bg-transparent text-[16px] font-normal leading-[1.25] text-[#3D3D46] transition-colors duration-200"
               />
               <button
                 type="button"
                 aria-pressed={showPassword}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-0 bottom-0 min-w-[44px] min-h-[44px] flex items-center justify-end text-[#6E6E6E] hover:text-[#9359D5] transition-colors cursor-pointer focus:outline-none"
+                className="absolute right-0 bottom-0 min-w-[44px] min-h-[44px] flex items-center justify-end text-[#52525B] hover:text-[#6B3FB5] transition-colors cursor-pointer focus:outline-none"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -250,7 +247,7 @@ export default function LoginPage() {
               />
               {!passwordError && (
                 <div
-                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#9359D5] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                  className={`login-focus-line absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#8A5DCD] origin-left transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
                     passwordFocused ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -275,7 +272,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setForgotNotice((v) => !v)}
-              className="login-helper inline-flex items-center min-h-[44px] -ml-1 px-1 text-[12px] font-normal leading-[1.25] tracking-[0.01em] text-[#6E6E6E] hover:text-[#9359D5] transition-colors cursor-pointer focus:outline-none"
+              className="login-helper inline-flex items-center min-h-[44px] -ml-1 px-1 text-[12px] font-medium leading-[1.25] tracking-[0.01em] text-[#52525B] hover:text-[#6B3FB5] transition-colors cursor-pointer focus:outline-none"
             >
               Forgot password?
             </button>
@@ -316,11 +313,24 @@ export default function LoginPage() {
       </div>
 
       <style jsx>{`
+        .login-dots {
+          -webkit-mask-image: radial-gradient(
+            ellipse 420px 460px at 50% 50%,
+            rgba(0, 0, 0, 0.08) 0 55%,
+            #000 100%
+          );
+          mask-image: radial-gradient(
+            ellipse 420px 460px at 50% 50%,
+            rgba(0, 0, 0, 0.08) 0 55%,
+            #000 100%
+          );
+          pointer-events: none;
+        }
         .login-input:focus,
         .login-input:focus-visible {
           outline: none !important;
           box-shadow: none !important;
-          caret-color: #9359d5;
+          caret-color: #8a5dcd;
         }
         @media (prefers-reduced-motion: reduce) {
           .login-label,
@@ -344,12 +354,15 @@ export default function LoginPage() {
           }
         }
         @media (prefers-contrast: more) {
+          .login-dots {
+            display: none !important;
+          }
           .login-rest-line {
             background-color: #8a8a8a !important;
           }
           .login-label,
           .login-helper {
-            color: #595959 !important;
+            color: #3d3d46 !important;
           }
         }
       `}</style>
