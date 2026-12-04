@@ -668,36 +668,21 @@ export default function AttendanceView() {
                       <td className="py-2.5 px-4 tabular-nums text-[#4F586D]">{r.checkOut}</td>
                       <td className="py-2.5 px-4 tabular-nums text-[#4F586D]">{r.workHours}</td>
                       <td className="py-2.5 px-4 tabular-nums text-[#4F586D]">{r.overtime}</td>
-                      <td className="py-2.5 px-4">
-                        <select
-                          value={r.status === "late" ? "present" : r.status}
+                      <td className="py-2.5 px-4 min-w-[155px]">
+                        <Select
+                          value={r.status === "not_marked" ? "" : r.status === "late" ? "present" : r.status}
                           disabled={savingRowId === r.id}
-                          onChange={(e) => handleInlineStatusChange(r.id, e.target.value)}
-                          className={`px-2 py-1 rounded text-[11px] font-semibold capitalize border border-transparent focus:outline-none focus:border-[#7A2FB0] cursor-pointer disabled:opacity-60 ${
-                            r.status === "present"
-                              ? "bg-[#3F7D1F]/10 text-[#3F7D1F]"
-                              : r.status === "late"
-                              ? "bg-[#D97706]/10 text-[#D97706]"
-                              : r.status === "on_leave"
-                              ? "bg-[#7A2FB0]/10 text-[#7A2FB0]"
-                              : r.status === "half_day"
-                              ? "bg-[#3452C8]/10 text-[#3452C8]"
-                              : r.status === "not_marked"
-                              ? "bg-[#F3F4F8] text-[#667085]"
-                              : "bg-[#EF4444]/10 text-[#EF4444]"
-                          }`}
-                        >
-                          {r.status === "not_marked" && (
-                            <option value="not_marked" disabled>
-                              Not marked
-                            </option>
-                          )}
-                          <option value="present">Present</option>
-                          <option value="half_day">Half Day</option>
-                          <option value="absent">Absent</option>
-                          <option value="on_leave">On Leave</option>
-                          <option value="holiday">Holiday</option>
-                        </select>
+                          onChange={(val) => handleInlineStatusChange(r.id, val)}
+                          placeholder="Not marked"
+                          size="sm"
+                          options={[
+                            { value: "present", label: "Present", dot: "#3F7D1F" },
+                            { value: "half_day", label: "Half Day", dot: "#3452C8" },
+                            { value: "absent", label: "Absent", dot: "#EF4444" },
+                            { value: "on_leave", label: "On Leave", dot: "#7A2FB0" },
+                            { value: "holiday", label: "Holiday", dot: "#667085" },
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))
