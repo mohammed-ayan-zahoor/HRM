@@ -200,6 +200,43 @@ export default function AttendanceView() {
     });
   }, [attendanceRecords, statusFilter, searchQuery]);
 
+  // Inline quick status update (without opening modal)
+  const [savingRowId, setSavingRowId] = useState(null);
+  const handleInlineStatusChange = async (staffId, newStatus) => {
+    if (!staffId || !newStatus || newStatus === "not_marked") return;
+    setSavingRowId(staffId);
+    try {
+      const isWorking = newStatus === "present" || newStatus === "half_day";
+      const payload = {
+        date: selectedDate,
+        records: [
+          {
+            staffId,
+            status: newStatus,
+            checkInTime: isWorking ? "09:00 AM" : null,
+            checkOutTime: isWorking ? "06:00 PM" : null,
+          },
+        ],
+      };
+      const res = await fetch("/api/v1/hr/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        toast.success("Attendance updated");
+        await fetchAttendance();
+      } else {
+        toast.error("Failed to update attendance");
+      }
+    } catch (err) {
+      console.error("Inline attendance error:", err);
+      toast.error("Failed to update attendance");
+    } finally {
+      setSavingRowId(null);
+    }
+  };
+
   // Save manual attendance
   const handleSaveManualAttendance = async (e) => {
     e.preventDefault();
@@ -459,6 +496,15 @@ export default function AttendanceView() {
             </span>
           </div>
           <div className="flex items-center gap-1.5">
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => {
+                if (e.target.value) handleSelectDate(e.target.value);
+              }}
+              aria-label="Jump to date"
+              className="h-[26px] px-2 rounded-[4px] border border-[#E6E9F0] bg-white text-[11px] font-medium text-[#1B2030] focus:outline-none focus:border-[#7A2FB0] cursor-pointer"
+            />
             <button
               type="button"
               onClick={handlePrevDay}
@@ -623,19 +669,35 @@ export default function AttendanceView() {
                       <td className="py-2.5 px-4 tabular-nums text-[#4F586D]">{r.workHours}</td>
                       <td className="py-2.5 px-4 tabular-nums text-[#4F586D]">{r.overtime}</td>
                       <td className="py-2.5 px-4">
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-semibold capitalize ${
-                          r.status === "present"
-                            ? "bg-[#3F7D1F]/10 text-[#3F7D1F]"
-                            : r.status === "late"
-                            ? "bg-[#D97706]/10 text-[#D97706]"
-                            : r.status === "on_leave"
-                            ? "bg-[#7A2FB0]/10 text-[#7A2FB0]"
-                            : r.status === "not_marked"
-                            ? "bg-[#F3F4F8] text-[#667085]"
-                            : "bg-[#EF4444]/10 text-[#EF4444]"
-                        }`}>
-                          {r.status === "not_marked" ? "Not marked" : r.status.replace("_", " ")}
-                        </span>
+                        <select
+                          value={r.status === "late" ? "present" : r.status}
+                          disabled={savingRowId === r.id}
+                          onChange={(e) => handleInlineStatusChange(r.id, e.target.value)}
+                          className={`px-2 py-1 rounded text-[11px] font-semibold capitalize border border-transparent focus:outline-none focus:border-[#7A2FB0] cursor-pointer disabled:opacity-60 ${
+                            r.status === "present"
+                              ? "bg-[#3F7D1F]/10 text-[#3F7D1F]"
+                              : r.status === "late"
+                              ? "bg-[#D97706]/10 text-[#D97706]"
+                              : r.status === "on_leave"
+                              ? "bg-[#7A2FB0]/10 text-[#7A2FB0]"
+                              : r.status === "half_day"
+                              ? "bg-[#3452C8]/10 text-[#3452C8]"
+                              : r.status === "not_marked"
+                              ? "bg-[#F3F4F8] text-[#667085]"
+                              : "bg-[#EF4444]/10 text-[#EF4444]"
+                          }`}
+                        >
+                          {r.status === "not_marked" && (
+                            <option value="not_marked" disabled>
+                              Not marked
+                            </option>
+                          )}
+                          <option value="present">Present</option>
+                          <option value="half_day">Half Day</option>
+                          <option value="absent">Absent</option>
+                          <option value="on_leave">On Leave</option>
+                          <option value="holiday">Holiday</option>
+                        </select>
                       </td>
                     </tr>
                   ))
