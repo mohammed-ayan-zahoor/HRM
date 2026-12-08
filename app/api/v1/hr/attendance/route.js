@@ -9,6 +9,16 @@ import { createAuditLog } from "@/services/auditService";
 import { parseMinutesOfDay } from "@/lib/timeFormat";
 import mongoose from "mongoose";
 
+function getISTDayBounds(dateStr) {
+    const clean = String(dateStr || "").trim();
+    const dayStart = /^\d{4}-\d{2}-\d{2}$/.test(clean)
+        ? new Date(`${clean}T00:00:00.000+05:30`)
+        : new Date(clean);
+    if (isNaN(dayStart.getTime())) return null;
+    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+    return { dayStart, dayEnd };
+}
+
 export async function GET(req) {
     try {
         const { instituteId } = await getAuthScope();
@@ -20,10 +30,13 @@ export async function GET(req) {
 
         await connectDB();
 
-        // 1. If date is provided, return attendance list for all staff members on that date
+        // 1. If date is provided, return attendance list for all staff members on that IST day
         if (dateStr) {
-            const queryDate = new Date(dateStr);
-            queryDate.setHours(0, 0, 0, 0);
+            const bounds = getISTDayBounds(dateStr);
+            if (!bounds) {
+                return NextResponse.json({ error: "Invalid date format" }, { status: 400 });
+            }
+            const { dayStart, dayEnd } = bounds;
 
             const staffQuery = {
                 institute: instituteId,
@@ -46,8 +59,8 @@ export async function GET(req) {
                     .sort({ "profile.firstName": 1 }),
                 StaffAttendance.find({
                     institute: instituteId,
-                    date: queryDate
-                })
+                    date: { $gte: dayStart, $lt: dayEnd }
+                }).sort({ updatedAt: -1 })
             ]);
 
             // Map records together with resolved effectiveShift
@@ -133,8 +146,11 @@ export async function POST(req) {
             return NextResponse.json({ error: "Date and records array are required" }, { status: 400 });
         }
 
-        const queryDate = new Date(date);
-        queryDate.setHours(0, 0, 0, 0);
+        const bounds = getISTDayBounds(date);
+        if (!bounds) {
+            return NextResponse.json({ error: "Invalid date format" }, { status: 400 });
+        }
+        const { dayStart, dayEnd } = bounds;
 
         await connectDB();
 
@@ -187,11 +203,12 @@ export async function POST(req) {
                 updateOne: {
                     filter: {
                         institute: instituteId,
-                        date: queryDate,
+                        date: { $gte: dayStart, $lt: dayEnd },
                         staff: rec.staffId
                     },
                     update: {
-                        $set: updateFields
+                        $set: updateFields,
+                        $setOnInsert: { date: dayStart }
                     },
                     upsert: true
                 }

@@ -138,7 +138,7 @@ export default function HRSettingsView() {
     if (typeof window !== "undefined") {
       setHostInfo({
         hostname: window.location.hostname || "your-server-ip",
-        port: window.location.port || "80",
+        port: window.location.port || (window.location.protocol === "https:" ? "443 (Auto)" : "80"),
         origin: window.location.origin || "",
         isDomain: Boolean(window.location.hostname && !window.location.hostname.match(/^\d/)),
       });

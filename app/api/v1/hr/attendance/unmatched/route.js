@@ -3,7 +3,7 @@ import { getAuthScope, requireRole } from "@/lib/getAuthScope";
 import { connectDB } from "@/lib/mongodb";
 import BiometricRawEvent from "@/models/BiometricRawEvent";
 import User from "@/models/User";
-import { triggerBiometricProcessor } from "@/services/biometricProcessor";
+import { processPendingRawEvents } from "@/services/biometricProcessor";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +66,17 @@ export async function POST(req) {
                 }, { status: 400 });
             }
 
+            // Prevent silently overwriting an employee's existing Biometric ID
+            const currentBioId = staff.hrDetails?.biometricId?.trim();
+            if (currentBioId && currentBioId !== rawEvent.pin && !body.forceOverwrite) {
+                const fullName = `${staff.profile?.firstName || ""} ${staff.profile?.lastName || ""}`.trim() || staff.email;
+                return NextResponse.json({
+                    error: `${fullName} already has Biometric ID "${currentBioId}". Linking PIN "${rawEvent.pin}" would overwrite it—check for a duplicate user slot on the MB400.`,
+                    code: "EXISTING_BIOMETRIC_ID",
+                    existingPin: currentBioId
+                }, { status: 409 });
+            }
+
             // Assign PIN to employee
             if (!staff.hrDetails) staff.hrDetails = {};
             staff.hrDetails.biometricId = rawEvent.pin;
@@ -77,8 +88,8 @@ export async function POST(req) {
                 { $set: { state: "pending", error: null } }
             );
 
-            // Trigger processor to immediately apply punches
-            triggerBiometricProcessor();
+            // Process synchronously before responding so the attendance list refreshes with the applied punch
+            await processPendingRawEvents();
 
             return NextResponse.json({
                 success: true,
