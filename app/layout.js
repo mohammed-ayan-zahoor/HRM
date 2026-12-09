@@ -2,8 +2,8 @@ import "./globals.css";
 import Providers from "@/components/providers/Providers";
 
 export const metadata = {
-  title: "Valueans HRM — Human Resource Management",
-  description: "Valueans Standalone Attendance, Payroll & HRM System",
+  title: "Vianney HRM — Human Resource Management",
+  description: "Vianney Standalone Attendance, Payroll & HRM System",
 };
 
 export default function RootLayout({ children }) {

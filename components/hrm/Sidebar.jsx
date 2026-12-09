@@ -53,41 +53,13 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
         }`}
       >
         {/* Brand Logo */}
-        <div className="h-[72px] px-6 flex items-center gap-3 border-b border-[#E6E9F0]">
-          <Link href="/" className="flex items-center gap-2.5">
-            <svg
-              width="36"
-              height="36"
-              viewBox="0 0 36 36"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="shrink-0"
-            >
-              <defs>
-                <linearGradient
-                  id="logoGrad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#F0457A" />
-                  <stop offset="100%" stopColor="#7B2FBE" />
-                </linearGradient>
-              </defs>
-              <polygon
-                points="4,6 18,32 32,6 24,6 18,20 12,6"
-                fill="url(#logoGrad)"
-              />
-              <polygon
-                points="13,6 18,17 23,6"
-                fill="#F0457A"
-                opacity="0.3"
-              />
-            </svg>
-            <span className="text-[20px] font-bold tracking-tight text-[#1B2030] font-sans">
-              Valueans
-            </span>
+        <div className="h-[72px] px-6 flex items-center border-b border-[#E6E9F0]">
+          <Link href="/" className="flex items-center">
+            <img
+              src="/vianney-logo.png"
+              alt="Vianney"
+              className="h-[34px] w-auto object-contain"
+            />
           </Link>
         </div>
 

@@ -104,21 +104,12 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full max-w-[320px]">
         {/* 1. Centered unboxed logo lockup */}
-        <div className="flex items-center justify-center gap-3">
-          <svg
-            width="44"
-            height="44"
-            viewBox="0 0 36 36"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <polygon points="4,6 18,32 32,6 24,6 18,20 12,6" fill="#9359D5" />
-          </svg>
-          <span className="text-[28px] font-semibold tracking-[-0.02em] text-[#1B2030] leading-none">
-            valueans
-          </span>
+        <div className="flex items-center justify-center">
+          <img
+            src="/vianney-logo.png"
+            alt="Vianney"
+            className="h-[54px] w-auto object-contain"
+          />
         </div>
 
         {/* 2. Form: 88px below logo */}
