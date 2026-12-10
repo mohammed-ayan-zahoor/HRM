@@ -47,6 +47,7 @@ export default function HRSettingsView() {
     overtimeBufferMins: 30,
     overtimeRatePerHour: 150,
     overtimeRateMode: "flat",
+    overtimeHoursPerDay: 8,
     maxOvertimeHoursPerDay: 2,
     biometricSecretKey: "bio_loading...",
   });
@@ -96,6 +97,7 @@ export default function HRSettingsView() {
       overtimeBufferMins: s.overtimeBufferMins ?? 30,
       overtimeRatePerHour: s.overtimeRatePerHour ?? 150,
       overtimeRateMode: s.overtimeRateMode || "flat",
+      overtimeHoursPerDay: s.overtimeHoursPerDay ?? 8,
       maxOvertimeHoursPerDay: s.maxOvertimeHoursPerDay ?? 2,
       biometricSecretKey: s.biometricApiKey || s.biometricSecretKey || "qis_biometric_key_2026",
     });
@@ -433,12 +435,13 @@ export default function HRSettingsView() {
               onChange={(val) => setSettings({ ...settings, overtimeRateMode: val })}
               options={[
                 { value: "flat", label: "Flat Rate (₹ / Hour)" },
-                { value: "double_hourly", label: "2× Hourly Rate (Daily ÷ 8 × 2)" },
+                { value: "single_hourly", label: "1× Hourly Rate (Gross ÷ 26 ÷ Hours/Day)" },
+                { value: "double_hourly", label: "2× Hourly Rate (Daily ÷ Hours/Day × 2)" },
               ]}
             />
           </div>
 
-          {settings.overtimeRateMode === "flat" && (
+          {settings.overtimeRateMode === "flat" ? (
             <div>
               <label className="block text-[12px] font-medium text-[#566077] mb-1">
                 Overtime Rate (₹ / Hour)
@@ -448,6 +451,21 @@ export default function HRSettingsView() {
                 min="0"
                 value={settings.overtimeRatePerHour}
                 onChange={(e) => setSettings({ ...settings, overtimeRatePerHour: Number(e.target.value) })}
+                className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="block text-[12px] font-medium text-[#566077] mb-1">
+                OT Hours / Day (Divisor)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="24"
+                step="0.5"
+                value={settings.overtimeHoursPerDay}
+                onChange={(e) => setSettings({ ...settings, overtimeHoursPerDay: Number(e.target.value) })}
                 className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#9B51E0]"
               />
             </div>

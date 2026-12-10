@@ -55,7 +55,12 @@ export async function PATCH(req) {
         if (body.overtimeBufferMins !== undefined) updateData.overtimeBufferMins = Math.max(0, Number(body.overtimeBufferMins) || 0);
         if (body.overtimeRatePerHour !== undefined) updateData.overtimeRatePerHour = Math.max(0, Number(body.overtimeRatePerHour) || 0);
         if (body.overtimeRateMode !== undefined) {
-            updateData.overtimeRateMode = body.overtimeRateMode === "double_hourly" ? "double_hourly" : "flat";
+            updateData.overtimeRateMode = ["flat", "single_hourly", "double_hourly"].includes(body.overtimeRateMode)
+                ? body.overtimeRateMode
+                : "flat";
+        }
+        if (body.overtimeHoursPerDay !== undefined) {
+            updateData.overtimeHoursPerDay = Math.min(24, Math.max(1, Number(body.overtimeHoursPerDay) || 8));
         }
         if (body.maxOvertimeHoursPerDay !== undefined) {
             updateData.maxOvertimeHoursPerDay = Math.max(0, Number(body.maxOvertimeHoursPerDay) || 0);

@@ -65,8 +65,14 @@ const HRSettingsSchema = new Schema({
     },
     overtimeRateMode: {
         type: String,
-        enum: ['flat', 'double_hourly'],
+        enum: ['flat', 'single_hourly', 'double_hourly'],
         default: 'flat'
+    },
+    overtimeHoursPerDay: {
+        type: Number,
+        default: 8,
+        min: 1,
+        max: 24
     },
     maxOvertimeHoursPerDay: {
         type: Number,
