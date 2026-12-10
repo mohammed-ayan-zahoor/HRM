@@ -166,6 +166,7 @@ export default function EmployeeProfileView({ employeeId }) {
       reportingManager: employee.reportingManagerId || "",
       workLocation: employee.workLocation || "",
       basicSalary: employee.basicSalary > 0 ? String(employee.basicSalary) : "",
+      overtimeEligible: employee.overtimeEligible !== false,
       phone: employee.phone && employee.phone !== "—" ? employee.phone : "",
       department: employee.departmentId || "",
       designation: employee.designationId || "",
@@ -213,6 +214,7 @@ export default function EmployeeProfileView({ employeeId }) {
             reportingManager: editForm.reportingManager || null,
             workLocation: editForm.workLocation.trim(),
             basicSalary: editForm.basicSalary === "" ? 0 : Number(editForm.basicSalary),
+            overtimeEligible: Boolean(editForm.overtimeEligible),
             phone: editForm.phone.trim(),
             department: editForm.department || null,
             designation: editForm.designation || null,
@@ -323,6 +325,7 @@ export default function EmployeeProfileView({ employeeId }) {
           workLocation: s.hrDetails?.workLocation || "—",
           documents: s.hrDetails?.documents || [],
           basicSalary: s.hrDetails?.basicSalary || 0,
+          overtimeEligible: s.hrDetails?.overtimeEligible !== false,
           biometricId: s.hrDetails?.biometricId || "Not assigned",
           panNumber: s.hrDetails?.panNumber || "—",
           uanNumber: s.hrDetails?.uanNumber || "—",
@@ -1183,6 +1186,15 @@ export default function EmployeeProfileView({ employeeId }) {
                     onChange={(e) => setEditForm({ ...editForm, basicSalary: e.target.value })}
                     className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#7A2FB0]"
                   />
+                  <label className="mt-2 inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editForm.overtimeEligible)}
+                      onChange={(e) => setEditForm({ ...editForm, overtimeEligible: e.target.checked })}
+                      className="rounded border-[#D5DAE5] text-[#7A2FB0] focus:ring-[#7A2FB0]"
+                    />
+                    <span>Overtime (OT) Eligible</span>
+                  </label>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-[#566077] mb-1">PAN Number</label>

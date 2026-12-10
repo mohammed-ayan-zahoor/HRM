@@ -345,6 +345,7 @@ const UserSchema = new Schema({
             tdsApplicable: { type: Boolean, default: true },
             tdsAmount: { type: Number, default: 0, min: 0 }
         },
+        overtimeEligible: { type: Boolean, default: true },
         salaryRevisions: [{
             basicSalary: { type: Number, required: true, min: 0 },
             effectiveFrom: { type: String, required: true },

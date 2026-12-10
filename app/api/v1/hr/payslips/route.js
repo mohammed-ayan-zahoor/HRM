@@ -147,6 +147,7 @@ export async function POST(req) {
                 exitDate: staffMember.hrDetails?.exitDate,
                 departmentId: staffMember.department?._id,
                 statutory: staffMember.hrDetails?.statutory || {},
+                overtimeEligible: staffMember.hrDetails?.overtimeEligible !== false,
                 salaryRevisions: staffMember.hrDetails?.salaryRevisions || [],
                 earnings: staffMember.hrDetails?.earnings || [],
                 deductions: staffMember.hrDetails?.deductions || [],

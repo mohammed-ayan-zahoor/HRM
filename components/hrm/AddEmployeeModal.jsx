@@ -30,6 +30,7 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
     panNumber: "",
     uanNumber: "",
     esiNumber: "",
+    overtimeEligible: true,
   };
 
   const [formData, setFormData] = useState(initialForm);
@@ -385,6 +386,16 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
               />
             </div>
           </div>
+
+          <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[#566077] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={Boolean(formData.overtimeEligible)}
+              onChange={(e) => setFormData({ ...formData, overtimeEligible: e.target.checked })}
+              className="rounded border-[#D5DAE5] text-[#9B51E0] focus:ring-[#9B51E0]"
+            />
+            <span>Overtime (OT) Eligible</span>
+          </label>
 
           {/* Form Actions */}
           <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E6E9F0]">

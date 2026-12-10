@@ -72,7 +72,7 @@ export async function GET(req, { params }) {
         const hrSettings = await (await import("@/models/HRSettings")).default.findOne({ institute: instituteId }).lean();
         const checkInGrace = hrSettings?.checkInGraceMins ?? 15;
         const otBuffer = hrSettings?.overtimeBufferMins ?? 30;
-        const otEnabled = hrSettings?.overtimeEnabled !== false;
+        const otEnabled = hrSettings?.overtimeEnabled !== false && staff.hrDetails?.overtimeEligible !== false;
 
         currentMonthLogs.forEach(log => {
             if (log.status === 'present') attendanceSummary.present++;
@@ -345,6 +345,10 @@ export async function PATCH(req, { params }) {
                 });
             }
             staff.hrDetails.basicSalary = newBasic;
+        }
+
+        if (body.overtimeEligible !== undefined) {
+            staff.hrDetails.overtimeEligible = Boolean(body.overtimeEligible);
         }
 
         if (body.statutory !== undefined && typeof body.statutory === "object") {
