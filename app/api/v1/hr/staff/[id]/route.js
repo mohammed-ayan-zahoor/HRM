@@ -311,10 +311,11 @@ export async function PATCH(req, { params }) {
             staff.hrDetails.designation = (body.designation && mongoose.Types.ObjectId.isValid(body.designation)) ? body.designation : null;
         }
         if (body.qualification !== undefined) staff.hrDetails.qualification = body.qualification.trim();
-        if (body.joiningDate !== undefined) staff.hrDetails.joiningDate = body.joiningDate ? new Date(body.joiningDate) : null;
-        else if (body.dateHired !== undefined) staff.hrDetails.joiningDate = body.dateHired ? new Date(`${body.dateHired}T00:00:00.000+05:30`) : null;
-        if (body.exitDate !== undefined) staff.hrDetails.exitDate = body.exitDate ? new Date(body.exitDate) : null;
-        if (body.probationEndDate !== undefined) staff.hrDetails.probationEndDate = body.probationEndDate ? new Date(body.probationEndDate) : null;
+        const parseIST = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "").trim()) ? new Date(`${String(v).trim()}T00:00:00.000+05:30`) : new Date(v));
+        if (body.joiningDate !== undefined) staff.hrDetails.joiningDate = body.joiningDate ? parseIST(body.joiningDate) : null;
+        else if (body.dateHired !== undefined) staff.hrDetails.joiningDate = body.dateHired ? parseIST(body.dateHired) : null;
+        if (body.exitDate !== undefined) staff.hrDetails.exitDate = body.exitDate ? parseIST(body.exitDate) : null;
+        if (body.probationEndDate !== undefined) staff.hrDetails.probationEndDate = body.probationEndDate ? parseIST(body.probationEndDate) : null;
         if (body.employmentType !== undefined) staff.hrDetails.employmentType = body.employmentType;
         if (body.employmentStatus !== undefined) {
             if (body.employmentStatus !== prevSnap.employmentStatus) sensitiveChanged.push("employmentStatus");

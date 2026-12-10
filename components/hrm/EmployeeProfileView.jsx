@@ -164,7 +164,7 @@ export default function EmployeeProfileView({ employeeId }) {
       exitDate: employee.exitDateISO || "",
       probationEndDate: employee.probationEndDateISO || "",
       reportingManager: employee.reportingManagerId || "",
-      workLocation: employee.workLocation || "",
+      workLocation: employee.workLocation && employee.workLocation !== "—" ? employee.workLocation : "",
       basicSalary: employee.basicSalary > 0 ? String(employee.basicSalary) : "",
       overtimeEligible: employee.overtimeEligible !== false,
       phone: employee.phone && employee.phone !== "—" ? employee.phone : "",
@@ -291,7 +291,8 @@ export default function EmployeeProfileView({ employeeId }) {
       if (staffRes.ok) {
         const data = await staffRes.json();
         const s = data.staff || data.staffMember || data;
-        const toISO = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");
+        const toISO = (v) =>
+          v ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(v)) : "";
         const rm = s.hrDetails?.reportingManager;
         setEmployee({
           id: s._id,
