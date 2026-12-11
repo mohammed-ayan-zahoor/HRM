@@ -34,22 +34,31 @@ export async function POST(req) {
 
         await connectDB();
 
+        const escapedName = desigName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const existing = await Designation.findOne({
             institute: instituteId,
-            name: { $regex: new RegExp(`^${desigName}$`, 'i') },
-            deletedAt: null
+            name: { $regex: new RegExp(`^${escapedName}$`, 'i') },
         });
 
-        if (existing) {
+        if (existing && !existing.deletedAt) {
             return NextResponse.json({ error: "A designation with this name already exists" }, { status: 400 });
         }
 
-        const designation = await Designation.create({
-            institute: instituteId,
-            name: desigName,
-            description: description?.trim() || (department ? `Department: ${department} • Level: ${level || 'Mid'}` : ""),
-            isActive: true
-        });
+        const nextDesc = description?.trim() || (department ? `Department: ${department} • Level: ${level || 'Mid'}` : "");
+        let designation;
+        if (existing) {
+            existing.deletedAt = null;
+            existing.isActive = true;
+            if (nextDesc) existing.description = nextDesc;
+            designation = await existing.save();
+        } else {
+            designation = await Designation.create({
+                institute: instituteId,
+                name: desigName,
+                description: nextDesc,
+                isActive: true
+            });
+        }
 
         return NextResponse.json({ designation }, { status: 201 });
     } catch (error) {

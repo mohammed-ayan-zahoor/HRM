@@ -240,15 +240,22 @@ export async function POST(req) {
             if (mongoose.Types.ObjectId.isValid(targetDesig)) {
                 resolvedDesigId = new mongoose.Types.ObjectId(targetDesig);
             } else {
+                const cleanDesig = targetDesig.trim();
+                const escapedDesig = cleanDesig.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
                 let desigDoc = await Designation.findOne({
                     institute: instituteId,
-                    name: { $regex: new RegExp(`^${targetDesig.trim()}$`, "i") },
-                    deletedAt: null
+                    name: { $regex: new RegExp(`^${escapedDesig}$`, "i") }
                 });
-                if (!desigDoc) {
+                if (desigDoc) {
+                    if (desigDoc.deletedAt || !desigDoc.isActive) {
+                        desigDoc.deletedAt = null;
+                        desigDoc.isActive = true;
+                        await desigDoc.save();
+                    }
+                } else {
                     desigDoc = await Designation.create({
                         institute: instituteId,
-                        name: targetDesig.trim()
+                        name: cleanDesig
                     });
                 }
                 resolvedDesigId = desigDoc._id;
