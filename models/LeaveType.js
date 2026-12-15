@@ -33,6 +33,40 @@ const LeaveTypeSchema = new Schema({
         type: Boolean,
         default: true
     },
+    genderRestriction: {
+        type: String,
+        enum: ['all', 'female', 'male'],
+        default: 'all'
+    },
+    minAge: {
+        type: Number,
+        default: null,
+        min: 0
+    },
+    maxAge: {
+        type: Number,
+        default: null,
+        min: 0
+    },
+    monthlyLimit: {
+        type: Number,
+        default: null,
+        min: 0
+    },
+    carryForward: {
+        type: Boolean,
+        default: false
+    },
+    maxCarryForward: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    requiresCertificateAfterDays: {
+        type: Number,
+        default: null,
+        min: 0
+    },
     isActive: {
         type: Boolean,
         default: true

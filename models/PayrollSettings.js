@@ -4,6 +4,7 @@ const { Schema } = mongoose;
 export const DEFAULT_PAYROLL_SETTINGS = {
   effectiveFrom: "2026-01-01",
   statutory: {
+    fiftyPercentWageRule: true,
     pf: {
       enabled: true,
       employeeRate: 12,
@@ -16,10 +17,18 @@ export const DEFAULT_PAYROLL_SETTINGS = {
       employeeRate: 0.75,
       employerRate: 3.25,
       grossCeiling: 21000,
+      disabilityGrossCeiling: 25000,
+      includeOvertimeInESIWage: false,
     },
     pt: {
       enabled: false,
       slabs: [],
+    },
+    lwf: {
+      enabled: false,
+      employeeAmount: 50,
+      employerAmount: 100,
+      deductionMonth: 1,
     },
     tds: {
       enabled: false,
@@ -72,6 +81,7 @@ const PayrollSettingsSchema = new Schema(
       index: true,
     },
     statutory: {
+      fiftyPercentWageRule: { type: Boolean, default: true },
       pf: {
         enabled: { type: Boolean, default: true },
         employeeRate: { type: Number, default: 12, min: 0, max: 100 },
@@ -84,6 +94,8 @@ const PayrollSettingsSchema = new Schema(
         employeeRate: { type: Number, default: 0.75, min: 0, max: 100 },
         employerRate: { type: Number, default: 3.25, min: 0, max: 100 },
         grossCeiling: { type: Number, default: 21000, min: 0 },
+        disabilityGrossCeiling: { type: Number, default: 25000, min: 0 },
+        includeOvertimeInESIWage: { type: Boolean, default: false },
       },
       pt: {
         enabled: { type: Boolean, default: false },
@@ -101,6 +113,12 @@ const PayrollSettingsSchema = new Schema(
           },
         ],
       },
+      lwf: {
+        enabled: { type: Boolean, default: false },
+        employeeAmount: { type: Number, default: 50, min: 0 },
+        employerAmount: { type: Number, default: 100, min: 0 },
+        deductionMonth: { type: Number, default: 1, min: 1, max: 12 },
+      },
       tds: {
         enabled: { type: Boolean, default: false },
         mode: { type: String, enum: ["manual", "flat", "slab"], default: "manual" },
@@ -114,6 +132,16 @@ const PayrollSettingsSchema = new Schema(
         ],
       },
     },
+    minimumWages: [
+      {
+        zone: { type: String, trim: true, default: "Zone 3" },
+        skillGrade: { type: String, trim: true, default: "unskilled" },
+        rateType: { type: String, enum: ["monthly", "daily"], default: "monthly" },
+        amount: { type: Number, required: true, min: 0 },
+        effectiveFrom: { type: String, default: "2026-05-22" },
+        eligibleComponents: { type: [String], default: [] },
+      },
+    ],
     components: {
       defaultProrateEarnings: { type: Boolean, default: true },
     },

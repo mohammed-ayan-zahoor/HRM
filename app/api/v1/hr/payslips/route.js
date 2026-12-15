@@ -11,7 +11,7 @@ import Department from "@/models/Department";
 import Event from "@/models/Event";
 import LeaveRequest from "@/models/LeaveRequest";
 import { calculatePayroll } from "@/lib/payroll/calculate";
-import { getActivePayrollSettings, toCalculatorSettings } from "@/lib/payroll/settingsLoader";
+import { getActivePayrollSettings, getPayrollSettingsPeriods, toCalculatorSettings } from "@/lib/payroll/settingsLoader";
 import { createAuditLog } from "@/services/auditService";
 import mongoose from "mongoose";
 
@@ -111,6 +111,7 @@ export async function POST(req) {
                 deletedAt: null
             }).sort({ name: 1 }).lean(),
             getActivePayrollSettings(instituteId, month, year),
+            getPayrollSettingsPeriods(instituteId, month, year),
         ]);
 
         const hrSettings = hrSettingsDoc || {
@@ -148,6 +149,10 @@ export async function POST(req) {
                 departmentId: staffMember.department?._id,
                 statutory: staffMember.hrDetails?.statutory || {},
                 overtimeEligible: staffMember.hrDetails?.overtimeEligible !== false,
+                skillGrade: staffMember.hrDetails?.skillGrade || "",
+                wageZone: staffMember.hrDetails?.wageZone || "",
+                hasDisability: Boolean(staffMember.hrDetails?.hasDisability),
+                esiContributionPeriodLockedUntil: staffMember.hrDetails?.esiContributionPeriodLockedUntil || null,
                 salaryRevisions: staffMember.hrDetails?.salaryRevisions || [],
                 earnings: staffMember.hrDetails?.earnings || [],
                 deductions: staffMember.hrDetails?.deductions || [],
@@ -158,6 +163,7 @@ export async function POST(req) {
                 attendanceDeductionEnabled: shouldDeductAttendance,
                 checkInGraceMins: effectiveCheckInGrace,
                 checkOutGraceMins: effectiveCheckOutGrace,
+                pfPeriods,
             }),
             components: instituteComponents,
             attendanceLogs,

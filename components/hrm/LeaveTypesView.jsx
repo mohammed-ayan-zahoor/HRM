@@ -22,6 +22,10 @@ export default function LeaveTypesView() {
     quota: 12,
     carryForward: "None",
     paid: "Paid",
+    genderRestriction: "all",
+    minAge: "",
+    maxAge: "",
+    monthlyLimit: "",
   });
 
   const {
@@ -62,6 +66,10 @@ export default function LeaveTypesView() {
             quota: Number(formData.quota) || 12,
             isPaid: formData.paid === "Paid",
             allowCarryForward: formData.carryForward !== "None",
+            genderRestriction: formData.genderRestriction || "all",
+            minAge: formData.minAge !== "" ? Number(formData.minAge) : null,
+            maxAge: formData.maxAge !== "" ? Number(formData.maxAge) : null,
+            monthlyLimit: formData.monthlyLimit !== "" ? Number(formData.monthlyLimit) : null,
           }),
         });
 
@@ -242,6 +250,28 @@ export default function LeaveTypesView() {
               </button>
             </div>
             <form onSubmit={handleAdd} className="p-6 space-y-4">
+              <div className="flex items-center justify-between bg-[#FAF5FF] border border-[#E9D5FF] rounded-[4px] px-3 py-2">
+                <span className="text-[11px] text-[#6B21A8]">Quick preset: Karnataka Menstrual Leave (Female, 18–52, 1/mo)</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData({
+                      name: "Menstrual Leave",
+                      code: "ML",
+                      quota: 12,
+                      carryForward: "None",
+                      paid: "Paid",
+                      genderRestriction: "female",
+                      minAge: "18",
+                      maxAge: "52",
+                      monthlyLimit: "1",
+                    })
+                  }
+                  className="text-[11px] font-semibold text-[#7A2FB0] hover:underline cursor-pointer"
+                >
+                  Apply Preset
+                </button>
+              </div>
               <div>
                 <label className="block text-[12px] font-medium text-[#566077] mb-1">Leave Name *</label>
                 <input
@@ -297,6 +327,54 @@ export default function LeaveTypesView() {
                     { value: "Allowed", label: "Allowed", dot: "#7A2FB0" },
                   ]}
                 />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Gender</label>
+                  <select
+                    value={formData.genderRestriction}
+                    onChange={(e) => setFormData({ ...formData, genderRestriction: e.target.value })}
+                    className="w-full h-[38px] px-2 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
+                  >
+                    <option value="all">All</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Min Age</label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Any"
+                    value={formData.minAge}
+                    onChange={(e) => setFormData({ ...formData, minAge: e.target.value })}
+                    className="w-full h-[38px] px-2 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Max Age</label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Any"
+                    value={formData.maxAge}
+                    onChange={(e) => setFormData({ ...formData, maxAge: e.target.value })}
+                    className="w-full h-[38px] px-2 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Monthly Limit</label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="None"
+                    value={formData.monthlyLimit}
+                    onChange={(e) => setFormData({ ...formData, monthlyLimit: e.target.value })}
+                    className="w-full h-[38px] px-2 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px]"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E6E9F0]">

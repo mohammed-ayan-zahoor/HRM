@@ -52,10 +52,17 @@ export async function POST(req) {
             name: name.trim(),
             code: leaveCode,
             maxDaysPerYear: maxDays,
-            defaultDaysPerYear: maxDays,
-            description: name.trim(),
+            description: body.description?.trim() || name.trim(),
             isPaid: paidStatus,
-            allowCarryForward: carryForwardAllowed,
+            genderRestriction: ["all", "female", "male"].includes(body.genderRestriction) ? body.genderRestriction : "all",
+            minAge: body.minAge !== undefined && body.minAge !== "" && body.minAge !== null ? Number(body.minAge) : null,
+            maxAge: body.maxAge !== undefined && body.maxAge !== "" && body.maxAge !== null ? Number(body.maxAge) : null,
+            monthlyLimit: body.monthlyLimit !== undefined && body.monthlyLimit !== "" && body.monthlyLimit !== null ? Number(body.monthlyLimit) : null,
+            carryForward: carryForwardAllowed,
+            maxCarryForward: Math.max(0, Number(body.maxCarryForward) || 0),
+            requiresCertificateAfterDays: body.requiresCertificateAfterDays !== undefined && body.requiresCertificateAfterDays !== "" && body.requiresCertificateAfterDays !== null
+                ? Number(body.requiresCertificateAfterDays)
+                : null,
             isActive: true
         });
 

@@ -351,6 +351,9 @@ export async function PATCH(req, { params }) {
         if (body.overtimeEligible !== undefined) {
             staff.hrDetails.overtimeEligible = Boolean(body.overtimeEligible);
         }
+        if (body.skillGrade !== undefined) staff.hrDetails.skillGrade = String(body.skillGrade || "").trim();
+        if (body.wageZone !== undefined) staff.hrDetails.wageZone = String(body.wageZone || "").trim();
+        if (body.hasDisability !== undefined) staff.hrDetails.hasDisability = Boolean(body.hasDisability);
 
         if (body.statutory !== undefined && typeof body.statutory === "object") {
             const cur = staff.hrDetails.statutory || {};

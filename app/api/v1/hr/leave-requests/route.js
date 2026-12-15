@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import { getAuthScope, requireRole } from "@/lib/getAuthScope";
 import { connectDB } from "@/lib/mongodb";
 import LeaveRequest from "@/models/LeaveRequest";
+import LeaveType from "@/models/LeaveType";
+import User from "@/models/User";
 import { parseISTDate, markLeaveAttendance } from "@/lib/leaveAttendance";
 
 export async function GET(req) {
@@ -61,6 +63,55 @@ export async function POST(req) {
         const resolvedStatus = status === "APPROVED" ? "APPROVED" : "PENDING";
 
         await connectDB();
+
+        const [leaveTypeDoc, targetStaff] = await Promise.all([
+            LeaveType.findOne({ _id: leaveTypeId, institute: instituteId, deletedAt: null }).lean(),
+            User.findOne({ _id: targetUserId, institute: instituteId, deletedAt: null }).select("profile.gender profile.dateOfBirth").lean(),
+        ]);
+
+        if (!leaveTypeDoc) {
+            return NextResponse.json({ error: "Leave type not found" }, { status: 404 });
+        }
+        if (leaveTypeDoc.genderRestriction && leaveTypeDoc.genderRestriction !== "all") {
+            const g = String(targetStaff?.profile?.gender || "").toLowerCase().trim();
+            if (g !== leaveTypeDoc.genderRestriction) {
+                return NextResponse.json(
+                    { error: `${leaveTypeDoc.name} is restricted to ${leaveTypeDoc.genderRestriction} employees.` },
+                    { status: 400 }
+                );
+            }
+        }
+        if (leaveTypeDoc.minAge !== null && leaveTypeDoc.minAge !== undefined || leaveTypeDoc.maxAge !== null && leaveTypeDoc.maxAge !== undefined) {
+            const dob = targetStaff?.profile?.dateOfBirth ? new Date(targetStaff.profile.dateOfBirth) : null;
+            if (dob && !isNaN(dob.getTime())) {
+                const age = Math.floor((start.getTime() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+                if (leaveTypeDoc.minAge != null && age < leaveTypeDoc.minAge) {
+                    return NextResponse.json({ error: `${leaveTypeDoc.name} requires minimum age ${leaveTypeDoc.minAge}.` }, { status: 400 });
+                }
+                if (leaveTypeDoc.maxAge != null && age > leaveTypeDoc.maxAge) {
+                    return NextResponse.json({ error: `${leaveTypeDoc.name} applies up to age ${leaveTypeDoc.maxAge}.` }, { status: 400 });
+                }
+            }
+        }
+        if (leaveTypeDoc.monthlyLimit && leaveTypeDoc.monthlyLimit > 0) {
+            const monthStart = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+            const monthEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0, 23, 59, 59, 999));
+            const existingInMonth = await LeaveRequest.countDocuments({
+                institute: instituteId,
+                user: targetUserId,
+                leaveType: leaveTypeId,
+                status: { $in: ["PENDING", "APPROVED"] },
+                startDate: { $lte: monthEnd },
+                endDate: { $gte: monthStart },
+            });
+            const reqDays = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+            if (existingInMonth + reqDays > leaveTypeDoc.monthlyLimit) {
+                return NextResponse.json(
+                    { error: `${leaveTypeDoc.name} is limited to ${leaveTypeDoc.monthlyLimit} day(s) per month.` },
+                    { status: 400 }
+                );
+            }
+        }
 
         const payload = {
             institute: instituteId,

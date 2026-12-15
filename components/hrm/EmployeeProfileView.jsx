@@ -167,6 +167,9 @@ export default function EmployeeProfileView({ employeeId }) {
       workLocation: employee.workLocation && employee.workLocation !== "—" ? employee.workLocation : "",
       basicSalary: employee.basicSalary > 0 ? String(employee.basicSalary) : "",
       overtimeEligible: employee.overtimeEligible !== false,
+      skillGrade: employee.skillGrade || "",
+      wageZone: employee.wageZone || "",
+      hasDisability: Boolean(employee.hasDisability),
       phone: employee.phone && employee.phone !== "—" ? employee.phone : "",
       department: employee.departmentId || "",
       designation: employee.designationId || "",
@@ -215,6 +218,9 @@ export default function EmployeeProfileView({ employeeId }) {
             workLocation: editForm.workLocation.trim(),
             basicSalary: editForm.basicSalary === "" ? 0 : Number(editForm.basicSalary),
             overtimeEligible: Boolean(editForm.overtimeEligible),
+            skillGrade: (editForm.skillGrade || "").trim(),
+            wageZone: (editForm.wageZone || "").trim(),
+            hasDisability: Boolean(editForm.hasDisability),
             phone: editForm.phone.trim(),
             department: editForm.department || null,
             designation: editForm.designation || null,
@@ -327,6 +333,9 @@ export default function EmployeeProfileView({ employeeId }) {
           documents: s.hrDetails?.documents || [],
           basicSalary: s.hrDetails?.basicSalary || 0,
           overtimeEligible: s.hrDetails?.overtimeEligible !== false,
+          skillGrade: s.hrDetails?.skillGrade || "",
+          wageZone: s.hrDetails?.wageZone || "",
+          hasDisability: Boolean(s.hrDetails?.hasDisability),
           biometricId: s.hrDetails?.biometricId || "Not assigned",
           panNumber: s.hrDetails?.panNumber || "—",
           uanNumber: s.hrDetails?.uanNumber || "—",
@@ -1187,15 +1196,42 @@ export default function EmployeeProfileView({ employeeId }) {
                     onChange={(e) => setEditForm({ ...editForm, basicSalary: e.target.value })}
                     className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#7A2FB0]"
                   />
-                  <label className="mt-2 inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
+                  <div className="mt-2 flex flex-wrap gap-4">
+                    <label className="inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editForm.overtimeEligible)}
+                        onChange={(e) => setEditForm({ ...editForm, overtimeEligible: e.target.checked })}
+                        className="rounded border-[#D5DAE5] text-[#7A2FB0] focus:ring-[#7A2FB0]"
+                      />
+                      <span>Overtime (OT) Eligible</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editForm.hasDisability)}
+                        onChange={(e) => setEditForm({ ...editForm, hasDisability: e.target.checked })}
+                        className="rounded border-[#D5DAE5] text-[#7A2FB0] focus:ring-[#7A2FB0]"
+                      />
+                      <span>Person with Disability (₹25k ESI ceiling)</span>
+                    </label>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
                     <input
-                      type="checkbox"
-                      checked={Boolean(editForm.overtimeEligible)}
-                      onChange={(e) => setEditForm({ ...editForm, overtimeEligible: e.target.checked })}
-                      className="rounded border-[#D5DAE5] text-[#7A2FB0] focus:ring-[#7A2FB0]"
+                      type="text"
+                      placeholder="Skill Grade (e.g. unskilled)"
+                      value={editForm.skillGrade || ""}
+                      onChange={(e) => setEditForm({ ...editForm, skillGrade: e.target.value })}
+                      className="h-[34px] px-2.5 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
                     />
-                    <span>Overtime (OT) Eligible</span>
-                  </label>
+                    <input
+                      type="text"
+                      placeholder="Wage Zone (e.g. Zone 3)"
+                      value={editForm.wageZone || ""}
+                      onChange={(e) => setEditForm({ ...editForm, wageZone: e.target.value })}
+                      className="h-[34px] px-2.5 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-[#566077] mb-1">PAN Number</label>

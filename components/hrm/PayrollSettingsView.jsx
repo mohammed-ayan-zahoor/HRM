@@ -17,6 +17,36 @@ export default function PayrollSettingsView() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [versionInfo, setVersionInfo] = useState({ version: 1 });
   const [isSaving, runSaveLocked] = useSubmitLock();
+  const [auditDiffs, setAuditDiffs] = useState(null);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const runPayrollAudit = async () => {
+    setAuditLoading(true);
+    try {
+      const res = await fetch("/api/v1/hr/payroll-audit?months=2026-09,2026-10,2026-11");
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Audit failed");
+      } else {
+        setAuditDiffs(data);
+        toast.success(`Audit complete: ${data.differencesCount} difference(s) found`);
+      }
+    } catch {
+      toast.error("Failed to run audit");
+    } finally {
+      setAuditLoading(false);
+    }
+  };
+
+  const addMinWageRule = () => {
+    setForm((prev) => ({
+      ...prev,
+      minimumWages: [
+        ...(prev.minimumWages || []),
+        { zone: "Zone 3", skillGrade: "unskilled", rateType: "monthly", amount: 20350, effectiveFrom: "2026-05-22", eligibleComponents: [] },
+      ],
+    }));
+  };
 
   const { status, error, showSkeleton, refetch } = useFetchStatus(async (signal) => {
     const res = await fetch("/api/v1/hr/payroll-settings", { signal });
@@ -238,6 +268,20 @@ export default function PayrollSettingsView() {
                   <span>Cap PF wage at ceiling</span>
                 </label>
               </div>
+              <label className="flex items-center gap-2 text-[12px] text-[#566077] pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.statutory?.fiftyPercentWageRule !== false}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      statutory: { ...form.statutory, fiftyPercentWageRule: e.target.checked },
+                    })
+                  }
+                  className="w-4 h-4 accent-[#7A2FB0]"
+                />
+                <span>Apply 50% Wage Rule (add back allowances exceeding 50% of total pay to PF/ESI wages)</span>
+              </label>
             </div>
 
             {/* ESI */}
@@ -315,7 +359,270 @@ export default function PayrollSettingsView() {
                     className="w-full h-[38px] px-3 border border-[#D5DAE5] rounded-[4px] text-[13px]"
                   />
                 </div>
+                <div>
+                  <label className="block text-[12px] text-[#566077] mb-1">Disability Ceiling (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.statutory?.esi?.disabilityGrossCeiling ?? 25000}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        statutory: {
+                          ...form.statutory,
+                          esi: { ...form.statutory.esi, disabilityGrossCeiling: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    className="w-full h-[38px] px-3 border border-[#D5DAE5] rounded-[4px] text-[13px]"
+                  />
+                </div>
               </div>
+              <label className="flex items-center gap-2 text-[12px] text-[#566077] pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.statutory?.esi?.includeOvertimeInESIWage)}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      statutory: {
+                        ...form.statutory,
+                        esi: { ...form.statutory.esi, includeOvertimeInESIWage: e.target.checked },
+                      },
+                    })
+                  }
+                  className="w-4 h-4 accent-[#7A2FB0]"
+                />
+                <span>Include paid Overtime in ESI contribution (OT is always ignored when testing eligibility ceiling)</span>
+              </label>
+            </div>
+
+            {/* LWF */}
+            <div className="border border-[#F0F2F6] rounded-[4px] p-4 space-y-3">
+              <label className="flex items-center gap-2 text-[14px] font-semibold text-[#1B2030] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.statutory?.lwf?.enabled)}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      statutory: {
+                        ...form.statutory,
+                        lwf: { ...(form.statutory.lwf || { employeeAmount: 50, employerAmount: 100, deductionMonth: 1 }), enabled: e.target.checked },
+                      },
+                    })
+                  }
+                  className="w-4 h-4 accent-[#7A2FB0]"
+                />
+                <span>Labour Welfare Fund (LWF)</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-[12px] text-[#566077] mb-1">Employee Share (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.statutory?.lwf?.employeeAmount ?? 50}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        statutory: {
+                          ...form.statutory,
+                          lwf: { ...(form.statutory.lwf || {}), employeeAmount: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    className="w-full h-[38px] px-3 border border-[#D5DAE5] rounded-[4px] text-[13px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] text-[#566077] mb-1">Employer Share (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.statutory?.lwf?.employerAmount ?? 100}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        statutory: {
+                          ...form.statutory,
+                          lwf: { ...(form.statutory.lwf || {}), employerAmount: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    className="w-full h-[38px] px-3 border border-[#D5DAE5] rounded-[4px] text-[13px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] text-[#566077] mb-1">Deduction Month (1–12)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="12"
+                    value={form.statutory?.lwf?.deductionMonth ?? 1}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        statutory: {
+                          ...form.statutory,
+                          lwf: { ...(form.statutory.lwf || {}), deductionMonth: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    className="w-full h-[38px] px-3 border border-[#D5DAE5] rounded-[4px] text-[13px]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Minimum Wage Rules */}
+            <div className="border border-[#F0F2F6] rounded-[4px] p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-[14px] font-semibold text-[#1B2030]">Minimum Wage Rules</h3>
+                  <p className="text-[11px] text-[#667085]">Daily or monthly minimum rates by zone &amp; skill grade (flags underpaid staff in payroll).</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addMinWageRule}
+                  className="text-[12px] font-medium text-[#7A2FB0] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus size={13} />
+                  <span>Add Minimum Wage</span>
+                </button>
+              </div>
+              {(form.minimumWages || []).map((mw, idx) => (
+                <div key={idx} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-[#FAFBFD] p-2.5 rounded-[4px] border border-[#E6E9F0]">
+                  <div>
+                    <label className="block text-[11px] text-[#566077] mb-1">Zone</label>
+                    <input
+                      type="text"
+                      value={mw.zone || ""}
+                      onChange={(e) => {
+                        const next = [...(form.minimumWages || [])];
+                        next[idx] = { ...next[idx], zone: e.target.value };
+                        setForm({ ...form, minimumWages: next });
+                      }}
+                      className="w-full h-[34px] px-2 border border-[#D5DAE5] rounded-[4px] text-[12px] bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#566077] mb-1">Skill Grade</label>
+                    <input
+                      type="text"
+                      value={mw.skillGrade || ""}
+                      onChange={(e) => {
+                        const next = [...(form.minimumWages || [])];
+                        next[idx] = { ...next[idx], skillGrade: e.target.value };
+                        setForm({ ...form, minimumWages: next });
+                      }}
+                      className="w-full h-[34px] px-2 border border-[#D5DAE5] rounded-[4px] text-[12px] bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#566077] mb-1">Basis</label>
+                    <select
+                      value={mw.rateType || "monthly"}
+                      onChange={(e) => {
+                        const next = [...(form.minimumWages || [])];
+                        next[idx] = { ...next[idx], rateType: e.target.value };
+                        setForm({ ...form, minimumWages: next });
+                      }}
+                      className="w-full h-[34px] px-2 border border-[#D5DAE5] rounded-[4px] text-[12px] bg-white"
+                    >
+                      <option value="monthly">Monthly</option>
+                      <option value="daily">Daily</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#566077] mb-1">Amount (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={mw.amount ?? 0}
+                      onChange={(e) => {
+                        const next = [...(form.minimumWages || [])];
+                        next[idx] = { ...next[idx], amount: Number(e.target.value) };
+                        setForm({ ...form, minimumWages: next });
+                      }}
+                      className="w-full h-[34px] px-2 border border-[#D5DAE5] rounded-[4px] text-[12px] bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#566077] mb-1">Effective From</label>
+                    <input
+                      type="date"
+                      value={mw.effectiveFrom || ""}
+                      onChange={(e) => {
+                        const next = [...(form.minimumWages || [])];
+                        next[idx] = { ...next[idx], effectiveFrom: e.target.value };
+                        setForm({ ...form, minimumWages: next });
+                      }}
+                      className="w-full h-[34px] px-2 border border-[#D5DAE5] rounded-[4px] text-[12px] bg-white"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = (form.minimumWages || []).filter((_, i) => i !== idx);
+                      setForm({ ...form, minimumWages: next });
+                    }}
+                    className="h-[34px] px-2 text-[#EF4444] hover:bg-red-50 rounded-[4px] text-[12px] flex items-center justify-center cursor-pointer"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Sep-Nov 2026 Audit Difference Report */}
+            <div className="border border-[#F0F2F6] rounded-[4px] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[14px] font-semibold text-[#1B2030]">Sep–Nov 2026 Statutory Audit</h3>
+                  <p className="text-[11px] text-[#667085]">Compare issued payslips against the 17 Sep 2026 split PF ceiling without overwriting issued slips.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={runPayrollAudit}
+                  disabled={auditLoading}
+                  className="h-[34px] px-3 rounded-[4px] border border-[#D5DAE5] bg-white hover:bg-[#F7F8FB] text-[12px] font-medium text-[#1B2030] cursor-pointer disabled:opacity-60"
+                >
+                  {auditLoading ? "Auditing..." : "Run Sep–Nov Difference Report"}
+                </button>
+              </div>
+              {auditDiffs && (
+                <div className="text-[12px] bg-[#FAFBFD] border border-[#E6E9F0] rounded-[4px] p-3">
+                  {auditDiffs.differencesCount === 0 ? (
+                    <p className="text-[#16A34A] font-medium">No differences found across Sep–Nov 2026 payslips.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#E6E9F0] text-[#566077]">
+                            <th className="py-1.5 pr-3">Period</th>
+                            <th className="py-1.5 pr-3">Employee</th>
+                            <th className="py-1.5 pr-3">PF Diff</th>
+                            <th className="py-1.5 pr-3">ESI Diff</th>
+                            <th className="py-1.5">Alerts</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {auditDiffs.differences.map((d, i) => (
+                            <tr key={i} className="border-b border-[#F0F2F6]">
+                              <td className="py-1.5 pr-3 font-mono">{d.period}</td>
+                              <td className="py-1.5 pr-3">{d.employeeName} ({d.employeeCode})</td>
+                              <td className="py-1.5 pr-3 font-mono">{d.pfDiff >= 0 ? `+₹${d.pfDiff}` : `-₹${Math.abs(d.pfDiff)}`}</td>
+                              <td className="py-1.5 pr-3 font-mono">{d.esiDiff >= 0 ? `+₹${d.esiDiff}` : `-₹${Math.abs(d.esiDiff)}`}</td>
+                              <td className="py-1.5 text-[#B45309]">{(d.warnings || []).join("; ") || "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* PT */}

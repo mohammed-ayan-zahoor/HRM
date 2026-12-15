@@ -92,6 +92,7 @@ export async function POST(req) {
             prev?.effectiveFrom ||
             DEFAULT_PAYROLL_SETTINGS.effectiveFrom,
           statutory: body.statutory ?? prev?.statutory ?? DEFAULT_PAYROLL_SETTINGS.statutory,
+          minimumWages: body.minimumWages ?? prev?.minimumWages ?? [],
           components: body.components ?? prev?.components ?? DEFAULT_PAYROLL_SETTINGS.components,
           attendancePolicy:
             body.attendancePolicy ??
