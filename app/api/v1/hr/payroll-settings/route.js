@@ -41,8 +41,18 @@ export async function GET(req) {
     const { searchParams } = new URL(req.url);
     const month = parseInt(searchParams.get("month"), 10) || null;
     const year = parseInt(searchParams.get("year"), 10) || null;
+    const versionParam = parseInt(searchParams.get("version"), 10) || null;
 
-    const settings = await getActivePayrollSettings(scope.instituteId, month, year);
+    let settings;
+    if (versionParam) {
+      settings = await PayrollSettings.findOne({ institute: scope.instituteId, version: versionParam }).lean();
+    } else if (month && year) {
+      settings = await getActivePayrollSettings(scope.instituteId, month, year);
+    } else {
+      settings =
+        (await PayrollSettings.findOne({ institute: scope.instituteId }).sort({ version: -1 }).lean()) ||
+        (await getActivePayrollSettings(scope.instituteId, null, null));
+    }
     const versions = await PayrollSettings.find({ institute: scope.instituteId })
       .sort({ version: -1 })
       .limit(10)

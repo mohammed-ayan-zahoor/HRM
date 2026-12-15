@@ -1196,7 +1196,7 @@ export default function EmployeeProfileView({ employeeId }) {
                     onChange={(e) => setEditForm({ ...editForm, basicSalary: e.target.value })}
                     className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030] focus:outline-none focus:border-[#7A2FB0]"
                   />
-                  <div className="mt-2 flex flex-wrap gap-4">
+                  <div className="mt-2 flex flex-col gap-1.5">
                     <label className="inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -1216,22 +1216,6 @@ export default function EmployeeProfileView({ employeeId }) {
                       <span>Person with Disability (₹25k ESI ceiling)</span>
                     </label>
                   </div>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      placeholder="Skill Grade (e.g. unskilled)"
-                      value={editForm.skillGrade || ""}
-                      onChange={(e) => setEditForm({ ...editForm, skillGrade: e.target.value })}
-                      className="h-[34px] px-2.5 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Wage Zone (e.g. Zone 3)"
-                      value={editForm.wageZone || ""}
-                      onChange={(e) => setEditForm({ ...editForm, wageZone: e.target.value })}
-                      className="h-[34px] px-2.5 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
-                    />
-                  </div>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-[#566077] mb-1">PAN Number</label>
@@ -1241,6 +1225,29 @@ export default function EmployeeProfileView({ employeeId }) {
                     value={editForm.panNumber}
                     onChange={(e) => setEditForm({ ...editForm, panNumber: e.target.value.toUpperCase() })}
                     className="w-full h-[40px] px-3 font-mono bg-white border border-[#D5DAE5] rounded-[4px] text-[13px]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Skill Grade</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. unskilled, skilled"
+                    value={editForm.skillGrade || ""}
+                    onChange={(e) => setEditForm({ ...editForm, skillGrade: e.target.value })}
+                    className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-[#566077] mb-1">Wage Zone</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Zone 3"
+                    value={editForm.wageZone || ""}
+                    onChange={(e) => setEditForm({ ...editForm, wageZone: e.target.value })}
+                    className="w-full h-[40px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[13px] text-[#1B2030]"
                   />
                 </div>
               </div>

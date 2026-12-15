@@ -267,7 +267,7 @@ export default function LeaveTypesView() {
                       monthlyLimit: "1",
                     })
                   }
-                  className="text-[11px] font-semibold text-[#7A2FB0] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[#7A2FB0] hover:underline cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Apply Preset
                 </button>

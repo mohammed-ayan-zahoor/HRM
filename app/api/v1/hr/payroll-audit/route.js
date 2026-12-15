@@ -7,6 +7,9 @@ import HRSettings from "@/models/HRSettings";
 import SalaryComponent from "@/models/SalaryComponent";
 import Event from "@/models/Event";
 import LeaveRequest from "@/models/LeaveRequest";
+import LeaveType from "@/models/LeaveType";
+import Department from "@/models/Department";
+import User from "@/models/User";
 import { calculatePayroll } from "@/lib/payroll/calculate";
 import { getActivePayrollSettings, getPayrollSettingsPeriods, toCalculatorSettings } from "@/lib/payroll/settingsLoader";
 
