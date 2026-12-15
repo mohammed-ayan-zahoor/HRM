@@ -111,13 +111,13 @@ export async function GET(req) {
           leaveRequests: approvedLeaves,
         });
 
-        const findAmt = (arr, needle) =>
-          (arr || []).find((d) => String(d.componentName || "").toLowerCase().includes(needle))?.amount || 0;
+        const findAmt = (arr, regex) =>
+          (arr || []).find((d) => regex.test(String(d.componentName || "")))?.amount || 0;
 
-        const issuedPf = findAmt(ps.deductions, "provident fund");
-        const recalcPf = findAmt(calc.deductions, "provident fund");
-        const issuedEsi = findAmt(ps.deductions, "state insurance");
-        const recalcEsi = findAmt(calc.deductions, "state insurance");
+        const issuedPf = findAmt(ps.deductions, /provident fund|^pf\b/i);
+        const recalcPf = findAmt(calc.deductions, /provident fund|^pf\b/i);
+        const issuedEsi = findAmt(ps.deductions, /state insurance|\besi\b/i);
+        const recalcEsi = findAmt(calc.deductions, /state insurance|\besi\b/i);
 
         if (issuedPf !== recalcPf || issuedEsi !== recalcEsi || calc.warnings.length > 0) {
           diffs.push({

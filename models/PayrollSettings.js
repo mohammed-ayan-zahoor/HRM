@@ -28,7 +28,7 @@ export const DEFAULT_PAYROLL_SETTINGS = {
       enabled: false,
       employeeAmount: 50,
       employerAmount: 100,
-      deductionMonth: 1,
+      deductionMonth: 12,
     },
     tds: {
       enabled: false,
@@ -49,6 +49,7 @@ export const DEFAULT_PAYROLL_SETTINGS = {
     overtimeRatePerHour: 150,
     overtimeRateMode: "flat",
     overtimeHoursPerDay: 8,
+    overtimeRounding: "floor_hour",
     maxOvertimeHoursPerDay: 2,
     deductionRatePerHour: 100,
     checkInGraceMins: 15,
@@ -117,7 +118,7 @@ const PayrollSettingsSchema = new Schema(
         enabled: { type: Boolean, default: false },
         employeeAmount: { type: Number, default: 50, min: 0 },
         employerAmount: { type: Number, default: 100, min: 0 },
-        deductionMonth: { type: Number, default: 1, min: 1, max: 12 },
+        deductionMonth: { type: Number, default: 12, min: 1, max: 12 },
       },
       tds: {
         enabled: { type: Boolean, default: false },
@@ -154,6 +155,7 @@ const PayrollSettingsSchema = new Schema(
       overtimeRatePerHour: { type: Number, default: 150, min: 0 },
       overtimeRateMode: { type: String, enum: ["flat", "single_hourly", "double_hourly"], default: "flat" },
       overtimeHoursPerDay: { type: Number, default: 8, min: 1, max: 24 },
+      overtimeRounding: { type: String, enum: ["floor_hour", "karnataka_draft", "exact"], default: "floor_hour" },
       maxOvertimeHoursPerDay: { type: Number, default: 2, min: 0 },
       deductionRatePerHour: { type: Number, default: 100, min: 0 },
       checkInGraceMins: { type: Number, default: 15, min: 0 },

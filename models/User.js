@@ -346,6 +346,7 @@ const UserSchema = new Schema({
             tdsAmount: { type: Number, default: 0, min: 0 }
         },
         overtimeEligible: { type: Boolean, default: true },
+        overtimeExemptReason: { type: String, trim: true, default: "" },
         skillGrade: { type: String, trim: true, default: "" },
         wageZone: { type: String, trim: true, default: "" },
         hasDisability: { type: Boolean, default: false },

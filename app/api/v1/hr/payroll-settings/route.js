@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthScope, requireRole } from "@/lib/getAuthScope";
 import { connectDB } from "@/lib/mongodb";
 import PayrollSettings, { DEFAULT_PAYROLL_SETTINGS } from "@/models/PayrollSettings";
-import { getActivePayrollSettings } from "@/lib/payroll/settingsLoader";
+import { getActivePayrollSettings, getPayrollSettingsPeriods } from "@/lib/payroll/settingsLoader";
 import AuditLog from "@/models/AuditLog";
 import { createAuditLog } from "@/services/auditService";
 
@@ -68,7 +68,32 @@ export async function GET(req) {
       .limit(15)
       .lean();
 
-    return NextResponse.json({ settings, versions, auditLogs });
+    const targetMonths = [
+      { key: "2026-09", year: 2026, month: 9 },
+      { key: "2026-10", year: 2026, month: 10 },
+      { key: "2026-11", year: 2026, month: 11 },
+      { key: "2026-12", year: 2026, month: 12 },
+    ];
+    const monthResolution = await Promise.all(
+      targetMonths.map(async ({ key, year: y, month: m }) => {
+        const periods = await getPayrollSettingsPeriods(scope.instituteId, m, y);
+        return {
+          period: key,
+          versions: periods.map((p) => ({
+            startDay: p.startDay,
+            endDay: p.endDay,
+            version: p.settings?.version,
+            effectiveFrom: p.settings?.effectiveFrom,
+            pfEnabled: p.settings?.statutory?.pf?.enabled !== false,
+            pfCeiling: p.settings?.statutory?.pf?.wageCeiling ?? 0,
+            lwfEnabled: Boolean(p.settings?.statutory?.lwf?.enabled),
+            lwfMonth: p.settings?.statutory?.lwf?.deductionMonth ?? 12,
+          })),
+        };
+      })
+    );
+
+    return NextResponse.json({ settings, versions, monthResolution, auditLogs });
   } catch (error) {
     console.error("GET /api/v1/hr/payroll-settings error:", error);
     return NextResponse.json({ error: "Failed to load payroll settings" }, { status: 500 });

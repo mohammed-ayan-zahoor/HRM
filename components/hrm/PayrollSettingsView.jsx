@@ -15,6 +15,7 @@ export default function PayrollSettingsView() {
   const confirm = useConfirm();
   const [form, setForm] = useState(null);
   const [auditLogs, setAuditLogs] = useState([]);
+  const [monthResolution, setMonthResolution] = useState([]);
   const [versionInfo, setVersionInfo] = useState({ version: 1 });
   const [isSaving, runSaveLocked] = useSubmitLock();
   const [auditDiffs, setAuditDiffs] = useState(null);
@@ -54,6 +55,7 @@ export default function PayrollSettingsView() {
     const data = await res.json();
     setForm(data.settings);
     setAuditLogs(data.auditLogs || []);
+    setMonthResolution(data.monthResolution || []);
     setVersionInfo({ version: data.settings?.version || 1 });
     return data;
   }, []);
@@ -408,7 +410,7 @@ export default function PayrollSettingsView() {
                       ...form,
                       statutory: {
                         ...form.statutory,
-                        lwf: { ...(form.statutory.lwf || { employeeAmount: 50, employerAmount: 100, deductionMonth: 1 }), enabled: e.target.checked },
+                        lwf: { ...(form.statutory.lwf || { employeeAmount: 50, employerAmount: 100, deductionMonth: 12 }), enabled: e.target.checked },
                       },
                     })
                   }
@@ -459,7 +461,7 @@ export default function PayrollSettingsView() {
                     type="number"
                     min="1"
                     max="12"
-                    value={form.statutory?.lwf?.deductionMonth ?? 1}
+                    value={form.statutory?.lwf?.deductionMonth ?? 12}
                     onChange={(e) =>
                       setForm({
                         ...form,
@@ -591,6 +593,37 @@ export default function PayrollSettingsView() {
                   {auditLoading ? "Auditing..." : "Run Sep–Nov Difference Report"}
                 </button>
               </div>
+              {monthResolution.length > 0 && (
+                <div className="overflow-x-auto text-[12px] bg-[#FAFBFD] border border-[#E6E9F0] rounded-[4px] p-2.5">
+                  <div className="font-medium text-[#1B2030] mb-1.5">Active Settings Version by Month (Sep–Dec 2026)</div>
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#E6E9F0] text-[#566077]">
+                        <th className="py-1 pr-3">Month</th>
+                        <th className="py-1 pr-3">Days</th>
+                        <th className="py-1 pr-3">Version</th>
+                        <th className="py-1 pr-3">Effective From</th>
+                        <th className="py-1 pr-3">PF</th>
+                        <th className="py-1">LWF</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {monthResolution.flatMap((m) =>
+                        m.versions.map((v, idx) => (
+                          <tr key={`${m.period}-${idx}`} className="border-b border-[#F0F2F6]">
+                            <td className="py-1 pr-3 font-mono">{m.period}</td>
+                            <td className="py-1 pr-3 font-mono">{v.startDay}–{v.endDay}</td>
+                            <td className="py-1 pr-3 font-semibold">v{v.version}</td>
+                            <td className="py-1 pr-3 font-mono">{v.effectiveFrom}</td>
+                            <td className="py-1 pr-3">{v.pfEnabled ? `₹${Number(v.pfCeiling).toLocaleString()}` : "Disabled"}</td>
+                            <td className="py-1">{v.lwfEnabled ? `Month ${v.lwfMonth}` : "Off"}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {auditDiffs && (
                 <div className="text-[12px] bg-[#FAFBFD] border border-[#E6E9F0] rounded-[4px] p-3">
                   {auditDiffs.differencesCount === 0 ? (
@@ -800,6 +833,21 @@ export default function PayrollSettingsView() {
                 />
                 <span>Enable LOP deduction</span>
               </label>
+              <Select
+                label="Overtime Rounding"
+                value={form.attendancePolicy?.overtimeRounding || "floor_hour"}
+                onChange={(val) =>
+                  setForm({
+                    ...form,
+                    attendancePolicy: { ...form.attendancePolicy, overtimeRounding: val },
+                  })
+                }
+                options={[
+                  { value: "floor_hour", label: "Floor Whole Hour" },
+                  { value: "karnataka_draft", label: "Karnataka Draft (15–30m = 0.5h, >30m = 1h)" },
+                  { value: "exact", label: "Exact Minutes (Decimal)" },
+                ]}
+              />
               <div>
                 <label className="block text-[12px] text-[#566077] mb-1">Half-Day Weight</label>
                 <input

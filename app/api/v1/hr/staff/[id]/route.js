@@ -349,7 +349,20 @@ export async function PATCH(req, { params }) {
         }
 
         if (body.overtimeEligible !== undefined) {
-            staff.hrDetails.overtimeEligible = Boolean(body.overtimeEligible);
+            const nextOt = Boolean(body.overtimeEligible);
+            const nextReason = body.overtimeExemptReason !== undefined
+                ? String(body.overtimeExemptReason || "").trim()
+                : (staff.hrDetails?.overtimeExemptReason || "");
+            if (!nextOt && !nextReason) {
+                return NextResponse.json(
+                    { error: "A documented exempt role or reason is required when disabling Overtime (OT) eligibility." },
+                    { status: 400 }
+                );
+            }
+            staff.hrDetails.overtimeEligible = nextOt;
+            staff.hrDetails.overtimeExemptReason = nextOt ? "" : nextReason;
+        } else if (body.overtimeExemptReason !== undefined) {
+            staff.hrDetails.overtimeExemptReason = String(body.overtimeExemptReason || "").trim();
         }
         if (body.skillGrade !== undefined) staff.hrDetails.skillGrade = String(body.skillGrade || "").trim();
         if (body.wageZone !== undefined) staff.hrDetails.wageZone = String(body.wageZone || "").trim();

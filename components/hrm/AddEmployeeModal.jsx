@@ -31,6 +31,7 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
     uanNumber: "",
     esiNumber: "",
     overtimeEligible: true,
+    overtimeExemptReason: "",
   };
 
   const [formData, setFormData] = useState(initialForm);
@@ -387,15 +388,27 @@ export default function AddEmployeeModal({ isOpen, onClose, onAdd, initialBiomet
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[#566077] cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={Boolean(formData.overtimeEligible)}
-              onChange={(e) => setFormData({ ...formData, overtimeEligible: e.target.checked })}
-              className="rounded border-[#D5DAE5] text-[#9B51E0] focus:ring-[#9B51E0]"
-            />
-            <span>Overtime (OT) Eligible</span>
-          </label>
+          <div className="space-y-2">
+            <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[#566077] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={Boolean(formData.overtimeEligible)}
+                onChange={(e) => setFormData({ ...formData, overtimeEligible: e.target.checked })}
+                className="rounded border-[#D5DAE5] text-[#9B51E0] focus:ring-[#9B51E0]"
+              />
+              <span>Overtime (OT) Eligible</span>
+            </label>
+            {!formData.overtimeEligible && (
+              <input
+                type="text"
+                required
+                placeholder="Exempt role / legal reason (e.g. Managerial / Supervisor)"
+                value={formData.overtimeExemptReason}
+                onChange={(e) => setFormData({ ...formData, overtimeExemptReason: e.target.value })}
+                className="w-full h-[36px] px-3 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
+              />
+            )}
+          </div>
 
           {/* Form Actions */}
           <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E6E9F0]">

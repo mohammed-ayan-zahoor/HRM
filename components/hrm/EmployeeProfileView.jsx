@@ -167,6 +167,7 @@ export default function EmployeeProfileView({ employeeId }) {
       workLocation: employee.workLocation && employee.workLocation !== "—" ? employee.workLocation : "",
       basicSalary: employee.basicSalary > 0 ? String(employee.basicSalary) : "",
       overtimeEligible: employee.overtimeEligible !== false,
+      overtimeExemptReason: employee.overtimeExemptReason || "",
       skillGrade: employee.skillGrade || "",
       wageZone: employee.wageZone || "",
       hasDisability: Boolean(employee.hasDisability),
@@ -218,6 +219,7 @@ export default function EmployeeProfileView({ employeeId }) {
             workLocation: editForm.workLocation.trim(),
             basicSalary: editForm.basicSalary === "" ? 0 : Number(editForm.basicSalary),
             overtimeEligible: Boolean(editForm.overtimeEligible),
+            overtimeExemptReason: editForm.overtimeEligible ? "" : (editForm.overtimeExemptReason || "").trim(),
             skillGrade: (editForm.skillGrade || "").trim(),
             wageZone: (editForm.wageZone || "").trim(),
             hasDisability: Boolean(editForm.hasDisability),
@@ -333,6 +335,7 @@ export default function EmployeeProfileView({ employeeId }) {
           documents: s.hrDetails?.documents || [],
           basicSalary: s.hrDetails?.basicSalary || 0,
           overtimeEligible: s.hrDetails?.overtimeEligible !== false,
+          overtimeExemptReason: s.hrDetails?.overtimeExemptReason || "",
           skillGrade: s.hrDetails?.skillGrade || "",
           wageZone: s.hrDetails?.wageZone || "",
           hasDisability: Boolean(s.hrDetails?.hasDisability),
@@ -1206,6 +1209,16 @@ export default function EmployeeProfileView({ employeeId }) {
                       />
                       <span>Overtime (OT) Eligible</span>
                     </label>
+                    {!editForm.overtimeEligible && (
+                      <input
+                        type="text"
+                        required
+                        placeholder="Exempt role / reason (e.g. Managerial)"
+                        value={editForm.overtimeExemptReason || ""}
+                        onChange={(e) => setEditForm({ ...editForm, overtimeExemptReason: e.target.value })}
+                        className="h-[34px] px-2.5 bg-white border border-[#D5DAE5] rounded-[4px] text-[12px] text-[#1B2030]"
+                      />
+                    )}
                     <label className="inline-flex items-center gap-2 text-[12px] text-[#566077] cursor-pointer select-none">
                       <input
                         type="checkbox"

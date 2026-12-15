@@ -139,6 +139,7 @@ export async function POST(req) {
             dateHired,
             basicSalary,
             overtimeEligible = true,
+            overtimeExemptReason,
             skillGrade,
             wageZone,
             hasDisability = false,
@@ -188,6 +189,13 @@ export async function POST(req) {
         await connectDB();
 
         // Handle email and password
+        if (overtimeEligible === false && !String(overtimeExemptReason || "").trim()) {
+            return NextResponse.json(
+                { error: "A documented exempt role or reason is required when disabling Overtime (OT) eligibility." },
+                { status: 400 }
+            );
+        }
+
         let userEmail = email?.trim()?.toLowerCase();
         let userPassword = password || "Staff@123";
 
@@ -332,6 +340,7 @@ export async function POST(req) {
                 workLocation: workLocation?.trim() || "",
                 basicSalary: basicSalary !== undefined && basicSalary !== "" && !isNaN(Number(basicSalary)) ? parseFloat(basicSalary) : 0,
                 overtimeEligible: overtimeEligible !== false,
+                overtimeExemptReason: overtimeEligible === false ? String(overtimeExemptReason || "").trim() : "",
                 skillGrade: skillGrade?.trim() || "",
                 wageZone: wageZone?.trim() || "",
                 hasDisability: Boolean(hasDisability),
